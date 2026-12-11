@@ -1,7 +1,14 @@
 {
-  "v": "1.0",
-  "notes": "just testing",
-  "file": "patches/patch-1.0.js",
-  "date": "2026-12-11T22:40:13.458Z",
-  "history": []
+  "v": "1.1",
+  "notes": "fixed wifi icon",
+  "file": "patches/patch-1.1.js",
+  "date": "2026-12-11T23:21:37.845Z",
+  "history": [
+    {
+      "v": "1.0",
+      "notes": "just testing",
+      "file": "patches/patch-1.0.js",
+      "date": "2026-12-11T22:40:13.458Z"
+    }
+  ]
 }
