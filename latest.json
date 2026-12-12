@@ -1,9 +1,15 @@
 {
-  "v": "1.1",
-  "notes": "fixed wifi icon",
-  "file": "patches/patch-1.1.js",
-  "date": "2026-12-11T23:21:37.845Z",
+  "v": "1.3",
+  "notes": "make quick panel work",
+  "file": "patches/patch-1.3.js",
+  "date": "2026-12-12T02:11:38.387Z",
   "history": [
+    {
+      "v": "1.1",
+      "notes": "fixed wifi icon",
+      "file": "patches/patch-1.1.js",
+      "date": "2026-12-11T23:21:37.845Z"
+    },
     {
       "v": "1.0",
       "notes": "just testing",
