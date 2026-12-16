@@ -1,9 +1,15 @@
 {
-  "v": "1.5",
-  "notes": "",
-  "file": "patches/patch-1.5.js",
-  "date": "2026-12-16T16:56:49.536Z",
+  "v": "1.6",
+  "notes": "update chromecraft icon and load screen",
+  "file": "patches/patch-1.6.js",
+  "date": "2026-12-16T21:04:59.448Z",
   "history": [
+    {
+      "v": "1.5",
+      "notes": "",
+      "file": "patches/patch-1.5.js",
+      "date": "2026-12-16T16:56:49.536Z"
+    },
     {
       "v": "1.4",
       "notes": "Added Minecraft (Chromecraft)",
