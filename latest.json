@@ -1,9 +1,15 @@
 {
-  "v": "1.8",
-  "notes": "",
-  "file": "patches/patch-1.8.js",
-  "date": "2026-12-17T20:31:53.007Z",
+  "v": "1.9",
+  "notes": "Added more chromecraft versions, added multiplayer support",
+  "file": "patches/patch-1.9.js",
+  "date": "2026-12-17T21:35:10.270Z",
   "history": [
+    {
+      "v": "1.8",
+      "notes": "",
+      "file": "patches/patch-1.8.js",
+      "date": "2026-12-17T20:31:53.007Z"
+    },
     {
       "v": "1.7",
       "notes": "better chromecraft logo",
