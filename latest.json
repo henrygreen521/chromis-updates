@@ -1,9 +1,15 @@
 {
-  "v": "1.7",
-  "notes": "better chromecraft logo",
-  "file": "patches/patch-1.7.js",
-  "date": "2026-12-16T21:08:11.238Z",
+  "v": "1.8",
+  "notes": "",
+  "file": "patches/patch-1.8.js",
+  "date": "2026-12-17T20:31:53.007Z",
   "history": [
+    {
+      "v": "1.7",
+      "notes": "better chromecraft logo",
+      "file": "patches/patch-1.7.js",
+      "date": "2026-12-16T21:08:11.238Z"
+    },
     {
       "v": "1.6",
       "notes": "update chromecraft icon and load screen",
