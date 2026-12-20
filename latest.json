@@ -1,9 +1,15 @@
 {
-  "v": "1.19",
-  "notes": "Fixed banner cropping",
-  "file": "patches/patch-1.19.js",
-  "date": "2026-12-20T16:37:46.177Z",
+  "v": "1.19.1",
+  "notes": "Fixed banners (Again)",
+  "file": "patches/patch-1.19.1.js",
+  "date": "2026-12-20T16:41:50.086Z",
   "history": [
+    {
+      "v": "1.19",
+      "notes": "Fixed banner cropping",
+      "file": "patches/patch-1.19.js",
+      "date": "2026-12-20T16:37:46.177Z"
+    },
     {
       "v": "1.18",
       "notes": "Make banner photos show",
