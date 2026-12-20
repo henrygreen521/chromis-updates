@@ -1,0 +1,2970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Blockyard — 3D Game Maker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#262626">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+  :root{
+    --bg:#1b1b1b; --panel:#323232; --line:#1a1a1a; --text:#d4d4d4; --muted:#8e8e8e;
+    --accent:#2d8ceb; --go:#3ddc84; --danger:#e34850;
+  }
+  *{box-sizing:border-box}
+
+  /* custom scrollbars: thin, dark, rounded; they never push the layout around */
+  :root{--sb:#4d4d4d;--sbh:#6b6b6b}
+  @supports (-moz-appearance:none){ *{scrollbar-width:thin;scrollbar-color:var(--sb) transparent} }
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+  ::-webkit-scrollbar-thumb{background:var(--sb);border-radius:10px;border:3px solid transparent;background-clip:content-box;min-height:36px;min-width:36px}
+  ::-webkit-scrollbar-thumb:hover{background:var(--sbh);background-clip:content-box}
+  ::-webkit-scrollbar-thumb:active{background:var(--accent);background-clip:content-box}
+  .panel,#propsList,#actBody{scrollbar-gutter:stable}
+  #top{scrollbar-width:none}
+  #top::-webkit-scrollbar{display:none}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);
+    font:12px/1.4 "Segoe UI",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  #view{position:fixed;top:88px;left:46px;right:290px;bottom:22px;background:#1b1b1b}
+  #view canvas{display:block;touch-action:none}
+  button,select,input{font:inherit;color:inherit}
+  button{background:#474747;border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer}
+  button:hover:not(:disabled){background:#545454}
+  button.on{background:var(--accent);color:#ffffff;border-color:var(--accent)}
+  button.danger:hover:not(:disabled){background:var(--danger);border-color:var(--danger)}
+  button:disabled{opacity:.4;cursor:default}
+  input,select{background:#262626;border:1px solid var(--line);border-radius:5px;padding:4px 6px;width:100%}
+  input:disabled{opacity:.45}
+  input[type=color]{padding:0;height:28px;cursor:pointer}
+  input[type=checkbox]{width:auto}
+
+  /* basic shape icons (pure CSS) */
+  .ico{display:inline-block;flex:none;width:11px;height:11px;margin-right:9px;background:currentColor;opacity:.85}
+  .ico.sphere{border-radius:50%}
+  .ico.cylinder{width:9px;border-radius:4.5px/2.5px;margin-right:10px}
+  .ico.cone{width:0;height:0;background:none;border-left:6px solid transparent;border-right:6px solid transparent;
+    border-bottom:11px solid currentColor;margin-right:9px}
+
+  button{border-radius:3px}
+  input,select,textarea{border-radius:2px}
+  input:focus,select:focus,textarea:focus{outline:1px solid var(--accent);outline-offset:-1px}
+
+  /* menu bar */
+  #menubar{position:fixed;top:0;left:0;right:0;height:26px;display:flex;align-items:stretch;background:#262626;border-bottom:1px solid #151515;z-index:30;user-select:none}
+  #menubar .logo{display:flex;align-items:center;padding:0 8px 0 6px}
+  .mark{width:18px;height:18px;border:1px solid var(--accent);border-radius:3px;color:var(--accent);font:700 10px/16px system-ui;text-align:center;font-style:normal;background:#001e36}
+  #menubar .spacer{flex:1}
+  #menubar .title{align-self:center;padding-right:12px;color:var(--muted)}
+  .menu{position:relative}
+  .menu>span{display:block;padding:0 10px;line-height:25px;cursor:default}
+  .menu:hover>span,.menu.open>span{background:#404040;color:#fff}
+  .menu .drop{display:none;position:absolute;left:0;top:100%;min-width:220px;padding:4px 0;background:#323232;border:1px solid #151515;box-shadow:0 6px 16px rgba(0,0,0,.5)}
+  .menu.open .drop{display:block}
+  .drop a{display:flex;justify-content:space-between;gap:28px;padding:4px 14px 4px 26px;cursor:default;position:relative;white-space:nowrap}
+  .drop a b{font-weight:400;color:var(--muted)}
+  .drop a:hover{background:var(--accent);color:#fff}
+  .drop a:hover b{color:#dbeaff}
+  .drop a.dis{opacity:.4;pointer-events:none}
+  .drop a.chk::before{content:"\2713";position:absolute;left:9px}
+  .drop hr{border:0;border-top:1px solid #4a4a4a;margin:4px 0}
+
+  /* options bar */
+  #top{position:fixed;top:26px;left:0;right:0;height:34px;display:flex;align-items:center;gap:6px;padding:0 10px;background:#3a3a3a;border-bottom:1px solid #151515;z-index:5;overflow-x:auto;overflow-y:hidden;white-space:nowrap}
+  #top>*{flex:none}
+  #top .sep{width:1px;height:20px;background:#505050;margin:0 4px}
+  #top label{display:flex;align-items:center;gap:5px}
+  #top .spacer{flex:1}
+  #top button{padding:3px 10px}
+  #top #play{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;padding:3px 18px;border-radius:14px}
+  #top #play:hover{background:#4aa0f5}
+
+  /* toolbox */
+  #tools{position:fixed;top:60px;bottom:22px;left:0;width:46px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;background:#323232;border-right:1px solid #151515;z-index:4}
+  #tools button{width:32px;height:32px;padding:0;display:grid;place-items:center;background:transparent;border:0;color:#c8c8c8}
+  #tools button:hover:not(:disabled){background:#4a4a4a}
+  #tools button.on{background:var(--accent);color:#fff}
+  #tools button[data-add]{cursor:grab;touch-action:none;user-select:none}
+  #tools svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  #tools .ico{margin:0}
+  #tools .tsep{width:24px;height:1px;background:#4a4a4a;margin:5px 0}
+
+  /* docked panels */
+  #dock{position:fixed;top:60px;bottom:22px;right:0;width:290px;display:flex;flex-direction:column;background:#323232;border-left:1px solid #151515;z-index:4}
+  .panel{display:flex;flex-direction:column;min-height:0;border-bottom:1px solid #151515}
+  #right{flex:3 1 0;min-height:110px}
+  #actions{flex:2 1 0;min-height:110px}
+  #left{flex:0 0 230px}
+  .panel.collapsed{flex:0 0 auto!important}
+  .panel.collapsed .pbody{display:none}
+  .panel.collapsed{min-height:0!important}
+  .phead{display:flex;align-items:center;gap:8px;height:26px;padding:0 10px;flex:none;background:#2a2a2a;border-bottom:1px solid #151515;color:#e3e3e3;cursor:default;user-select:none}
+  .phead .chev{width:5px;height:5px;margin:-2px 2px 0 0;border-width:0 1.5px 1.5px 0}
+  .panel.collapsed .phead .chev{transform:rotate(-45deg);margin-top:0}
+  .pbody{flex:1;min-height:0;overflow:auto;padding:10px;scrollbar-gutter:stable}
+  .pbody.lay{padding:0}
+  #list{list-style:none;margin:0;padding:0}
+  #list li{display:flex;align-items:center;height:28px;padding:0 10px;border-bottom:1px solid #2a2a2a;cursor:default;white-space:nowrap}
+  #list li:hover{background:#3d3d3d}
+  #list li.sel{background:#3b6397;color:#fff}
+  #list .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  #list .tag{margin-left:8px;font-size:10.5px;opacity:.6}
+
+  #menubar .logo,#menubar .title{cursor:pointer}
+  #home{position:fixed;inset:0;z-index:50;display:none;background:#262626}
+  body.home #home{display:flex}
+  #home aside{width:240px;flex:none;padding:22px 18px;background:#1e1e1e;border-right:1px solid #151515;display:flex;flex-direction:column;gap:10px}
+  .hbrand{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;margin-bottom:14px}
+  .hbtn{padding:8px 14px;border-radius:16px;font-size:13px}
+  .hbtn.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .hnote{margin:auto 0 0;color:var(--muted);font-size:11px;line-height:1.5}
+  #home main{flex:1;min-width:0;overflow:auto;padding:26px 32px}
+  #home h2{margin:0 0 16px;font-size:18px;font-weight:500}
+  #homeGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+  .pcard{position:relative;background:#323232;border:1px solid #1a1a1a;border-radius:4px;overflow:hidden;cursor:pointer}
+  .pcard:hover,.pcard:focus-visible{border-color:var(--accent);outline:none}
+  .pth{aspect-ratio:16/9;background:#1b1b1b center/cover;display:grid;place-items:center;color:#666;font-size:34px}
+  .pcard.new .pth{background:#2b2b2b;border-bottom:1px dashed #555}
+  .pin{padding:9px 11px;display:flex;flex-direction:column;gap:2px}
+  .pn{font-weight:600;color:#e8e8e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pin small{color:var(--muted);font-size:11px}
+  .pact{position:absolute;top:6px;right:6px;display:none;gap:4px}
+  .pcard:hover .pact,.pcard:focus-within .pact{display:flex}
+  .pact button{padding:2px 8px;font-size:11px;background:rgba(30,30,30,.92)}
+
+  #top #homeTool{width:28px;height:26px;padding:0;display:grid;place-items:center}
+  #homeTool svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  #tabs{position:fixed;top:60px;left:46px;right:290px;height:28px;display:flex;align-items:flex-end;gap:2px;padding:0 6px;background:#262626;border-bottom:1px solid #151515;z-index:4;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+  #tabs::-webkit-scrollbar{display:none}
+  .tab{display:flex;align-items:center;gap:2px;max-width:230px;height:25px;padding:0 5px 0 12px;flex:none;background:#2d2d2d;border:1px solid #1a1a1a;border-bottom:0;border-radius:3px 3px 0 0;color:var(--muted);cursor:default;white-space:nowrap}
+  .tab:hover{color:#ddd}
+  .tab.on{background:#3d3d3d;color:#fff}
+  .tab .tn{overflow:hidden;text-overflow:ellipsis}
+  .tab .ast{color:var(--accent);font-weight:700;min-width:6px}
+  .tab .x{width:16px;height:16px;margin-left:4px;border-radius:3px;display:grid;place-items:center;font-size:14px;line-height:1}
+  .tab .x:hover{background:#585858;color:#fff}
+  #dlg{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.5)}
+  #dlg .card{background:#323232;border:1px solid #151515;padding:18px 20px;min-width:340px;max-width:440px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+  #dlg p{margin:0 0 16px;line-height:1.5;font-size:13px}
+  #dlg .row{display:flex;gap:8px;justify-content:flex-end}
+  #dlg button{padding:5px 14px}
+  #dlg .pri{background:var(--accent);border-color:var(--accent);color:#fff}
+
+  /* status bar */
+  #status{position:fixed;left:0;right:0;bottom:0;height:22px;display:flex;align-items:center;gap:14px;padding:0 10px;background:#262626;border-top:1px solid #151515;color:var(--muted);font-size:11px;z-index:30;white-space:nowrap;overflow:hidden}
+  #status .spacer{flex:1}
+  .field{margin-bottom:9px}
+  .field>span{display:block;color:var(--muted);font-size:11px;margin-bottom:2px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px}
+  .chk{display:flex;align-items:center;gap:6px;color:var(--text);cursor:pointer}
+  .muted{color:var(--muted)}
+  .wide{width:100%;margin-top:5px;display:flex;align-items:center;gap:8px;font-size:12px;text-align:left}
+  .sw{width:14px;height:14px;flex:none;border-radius:3px;border:1px solid rgba(255,255,255,.35);background:#888}
+
+  /* properties dropdown */
+  #propsHead{width:100%;display:flex;align-items:center;gap:8px;padding:7px 10px;text-align:left}
+  #propsHead .ttl{flex:1;font-weight:600}
+  #propsHead .badge{font-size:11px;color:var(--muted)}
+  #propsHead .badge.on{color:var(--accent)}
+  .chev{width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:-3px 2px 0 0;transition:transform .15s}
+  #propsHead.open .chev{transform:rotate(-135deg);margin-top:3px}
+  #propsBody{display:none;margin-top:6px;border:1px solid var(--line);border-radius:6px;padding:8px;background:#262626}
+  #propsBody.open{display:block}
+  #propSearch{margin-bottom:6px}
+  #propsList{max-height:300px;overflow:auto;margin:0 -2px;padding:0 2px}
+  .prop{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #2d2d2d}
+  .prop:last-child{border-bottom:0}
+  .prop .pl{flex:1;min-width:0}
+  .prop .pl b{display:block;font-weight:500}
+  .prop .pl small{display:block;color:var(--muted);font-size:10.5px;line-height:1.3}
+  .prop .pc{display:flex;align-items:center;gap:6px;flex:none}
+  .prop .pc input[type=range]{width:78px;padding:0;accent-color:var(--accent)}
+  .prop .pc input[type=number]{width:64px}
+  .prop .out{min-width:30px;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);font-size:11px}
+  .prop .rst{padding:1px 6px;font-size:10px;visibility:hidden}
+  .prop.changed .rst{visibility:visible}
+  .prop.changed .pl b{color:var(--accent)}
+  #propEmpty{display:none;color:var(--muted);padding:6px 2px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+  #texThumb{display:block;width:100%;height:64px;object-fit:cover;border:1px solid var(--line);border-radius:5px;margin-bottom:5px}
+  .field>span.sub{margin:3px 0 0;font-size:10px}
+
+  #hint{position:fixed;left:218px;bottom:12px;max-width:min(760px,calc(100vw - 500px));line-height:1.6;
+    background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    padding:5px 12px;color:var(--muted);font-size:12px;z-index:3;pointer-events:none}
+  #hint b{color:var(--text);font-weight:600}
+
+  /* actions (rules) */
+  #actHead{width:100%;display:flex;align-items:center;gap:8px;padding:7px 10px;text-align:left}
+  #actHead .ttl{flex:1;font-weight:600}
+  #actHead .badge{font-size:11px;color:var(--muted)}
+  #actHead .badge.on{color:var(--accent)}
+  #actHead.open .chev{transform:rotate(-135deg);margin-top:3px}
+  #actBody{display:none;margin-top:6px;border:1px solid var(--line);border-radius:6px;padding:8px;background:#262626}
+  #actBody.open{display:block}
+  #actHelp{color:var(--muted);font-size:11.5px;line-height:1.45;margin-bottom:8px}
+  .rule{border:1px solid var(--line);border-radius:7px;padding:7px 8px 2px;margin-bottom:8px;background:#2b2b2b}
+  .rule .rhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+  .rule .rhead b{color:var(--accent);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+  .rule .rdel{padding:0 7px;line-height:20px;font-size:11px}
+  .rule .rf{margin-bottom:7px}
+  .rule .rf>span{display:block;color:var(--muted);font-size:11px;margin-bottom:2px}
+  .rule .keybtn{width:100%;text-align:left}
+  .rule .rnote{color:var(--muted);font-size:11px;line-height:1.4;margin:-2px 0 8px}
+  .rule .keybtn.on{background:var(--accent);color:#ffffff}
+
+  /* play mode */
+  #hud{position:fixed;inset:0;pointer-events:none;display:none;z-index:6}
+  #crosshair{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;
+    background:rgba(255,255,255,.85);box-shadow:0 0 0 1px rgba(0,0,0,.5)}
+  #stats{position:absolute;top:14px;left:16px;font-size:16px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.6);
+    display:flex;gap:18px}
+  #tip{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);padding:5px 14px;border-radius:20px;
+    background:rgba(0,0,0,.45);font-size:12px}
+  #toast{position:absolute;top:18%;left:50%;transform:translateX(-50%);font-size:26px;font-weight:700;
+    text-shadow:0 2px 8px rgba(0,0,0,.7);opacity:0;transition:opacity .3s;white-space:nowrap}
+  #pause{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(8,10,14,.6);z-index:7}
+  #pause .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px 34px;text-align:center}
+  #pause h2{margin:0 0 6px} #pause p{margin:0 0 16px;color:var(--muted)}
+  #pause button{margin:0 4px;padding:9px 18px}
+  body.playing #menubar,body.playing #tabs,body.playing #top,body.playing #tools,body.playing #dock,body.playing #status,body.playing #hint{display:none}
+  body.playing #view{inset:0}
+  #hint:empty{display:none}
+  #dragChip{position:fixed;left:0;top:0;z-index:20;display:none;pointer-events:none;padding:4px 11px;border-radius:14px;
+    background:var(--accent);color:#ffffff;font-weight:600;font-size:12px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+  #dragChip.no{background:#545454;color:var(--muted);box-shadow:0 0 0 1px var(--line),0 4px 14px rgba(0,0,0,.45)}
+  .addgrid button[data-add]{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+  body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
+  body.playing #hud{display:block}
+</style>
+</head>
+<body>
+<div id="view"></div>
+
+<div id="menubar">
+  <div class="logo"><i class="mark">Bk</i></div>
+  <div class="menu"><span>File</span><div class="drop">
+    <a data-do="#new">New project</a><a data-do="#load">Open...</a><hr><a data-do="#saveProj">Save<b>Ctrl+S</b></a><a data-do="#save">Save to file (.bko)</a><a data-do="#impBtn">Import model...</a><hr><a data-do="#homeBtn">Home</a></div></div>
+  <div class="menu"><span>Edit</span><div class="drop">
+    <a data-do="#undo">Undo<b>Ctrl+Z</b></a><a data-do="#redo">Redo<b>Ctrl+Shift+Z</b></a><hr>
+    <a data-do="#copy">Copy<b>Ctrl+C</b></a><a data-do="#paste">Paste<b>Ctrl+V</b></a><a data-do="#dup">Duplicate<b>Ctrl+D</b></a><a data-do="#del">Delete<b>Del</b></a></div></div>
+  <div class="menu"><span>Object</span><div class="drop">
+    <a data-do="#grp">Group<b>Ctrl+G</b></a><a data-do="#ungrp">Ungroup<b>Ctrl+Shift+G</b></a></div></div>
+  <div class="menu"><span>View</span><div class="drop">
+    <a data-do="#snap">Snap to grid</a><a data-do="#local">Local axes</a></div></div>
+  <div class="spacer"></div><span class="title" id="projName" title="Click to rename"></span>
+</div>
+
+<div id="top">
+  <button id="homeTool" title="Home"><svg viewBox="0 0 16 16"><path d="M2 8 8 2.5 14 8M3.5 7v6.5H7V10h2v3.5h3.5V7"/></svg></button>
+  <div class="sep"></div>
+  <label title="Hold Alt for free movement"><input type="checkbox" id="snap" checked> Snap to grid</label>
+  <label><input type="checkbox" id="local"> Local axes</label>
+  <div class="sep"></div>
+  <button id="undo" title="Ctrl+Z">Undo</button>
+  <button id="redo" title="Ctrl+Shift+Z">Redo</button>
+  <div class="sep"></div>
+  <button id="grp" title="Ctrl+G. Select two or more objects (Ctrl or Shift + click) and combine them. Hole objects cut out of the solids.">Group</button>
+  <button id="ungrp" title="Ctrl+Shift+G. Split a group back into its original objects.">Ungroup</button>
+  <div class="spacer"></div>
+  <button id="play" title="P">&#9654; Play</button>
+</div>
+<div id="hid" hidden>
+  <button id="copy"></button><button id="paste" title="Ctrl+V. Move the pasted copy, then paste again to repeat that step."></button>
+  <button id="dup" title="Ctrl+D. Move the duplicate, then duplicate again to repeat that step."></button><button id="del" class="danger"></button>
+  <button id="new"></button><button id="save"></button><button id="load"></button>
+  <button id="homeBtn"></button><button id="saveProj"></button><input type="file" id="file" accept=".bko,.json">
+</div>
+
+<div id="tools">
+  <button id="mMove" data-mode="translate" class="on" title="Move (1)"><svg viewBox="0 0 16 16"><path d="M8 1v14M1 8h14M8 1 6 3m2-2 2 2M8 15l-2-2m2 2 2-2M1 8l2-2m-2 2 2 2M15 8l-2-2m2 2-2 2"/></svg></button>
+  <button id="mRot" data-mode="rotate" title="Rotate (2)"><svg viewBox="0 0 16 16"><path d="M13.5 8A5.5 5.5 0 1 1 11.9 4.1M13.5 2v3h-3"/></svg></button>
+  <button id="mScale" data-mode="scale" title="Scale (3)"><svg viewBox="0 0 16 16"><path d="M2 14h7V7H2zM9 7l5-5M10 2h4v4"/></svg></button>
+  <div class="tsep"></div>
+  <button data-add="cube" title="Cube: click to add, or drag onto the field"><i class="ico cube"></i></button>
+  <button data-add="sphere" title="Sphere: click to add, or drag onto the field"><i class="ico sphere"></i></button>
+  <button data-add="cylinder" title="Cylinder: click to add, or drag onto the field"><i class="ico cylinder"></i></button>
+  <button data-add="cone" title="Cone: click to add, or drag onto the field"><i class="ico cone"></i></button>
+  <div class="tsep"></div>
+  <button id="impBtn" title="Import a 3D model: .obj, .glb, .gltf, .stl or .ply. You can also drag a file onto the editor."><svg viewBox="0 0 16 16"><path d="M8 11V2M4.5 5.5 8 2l3.5 3.5M2 10v4h12v-4"/></svg></button>
+  <input type="file" id="modelFile" accept=".obj,.glb,.gltf,.stl,.ply" multiple style="display:none">
+</div>
+
+<div id="dock">
+  <section id="right" class="panel">
+    <div class="phead"><i class="chev"></i><span>Properties</span></div>
+    <div class="pbody">
+  <div id="noSel" class="muted">Select an object to edit it, or add a shape from the left.</div>
+  <div id="insp" style="display:none">
+    <div class="field"><span>Name</span><input id="name"></div>
+    <div class="field"><label class="chk"><input type="checkbox" id="lock"> Lock position, rotation and scale</label></div>
+    <div class="field"><label class="chk" title="A hole is a negative block. Group it with solids to cut its shape out of them. Ungrouped holes are invisible and not solid in play mode."><input type="checkbox" id="hole"> Hole (negative block, cuts when grouped)</label></div>
+    <div class="field"><span>Position</span><div class="row3">
+      <input id="px" type="number" step="0.5"><input id="py" type="number" step="0.5"><input id="pz" type="number" step="0.5"></div></div>
+    <div class="field"><span>Rotation (°)</span><div class="row3">
+      <input id="rx" type="number" step="15"><input id="ry" type="number" step="15"><input id="rz" type="number" step="15"></div></div>
+    <div class="field"><span>Scale</span><div class="row3">
+      <input id="sx" type="number" step="0.25" min="0.05"><input id="sy" type="number" step="0.25" min="0.05"><input id="sz" type="number" step="0.25" min="0.05"></div></div>
+    <div class="field" id="colorRow"><span>Color</span><input id="color" type="color">
+      <button id="colorRecent" class="wide" title="Copy the color of the object you worked with just before this one"><i class="sw" id="recentSw"></i><span>Use last object's color</span></button></div>
+    <div class="field" id="texRow"><span>Texture</span>
+      <img id="texThumb" alt="" style="display:none">
+      <div class="row2"><button id="texUp">Upload image</button><button id="texClear">Remove</button></div>
+      <div class="row2" style="margin-top:5px"><input id="tx" type="number" step="0.5" min="0.05" value="1"><input id="ty" type="number" step="0.5" min="0.05" value="1"></div>
+      <span class="sub muted">Tiling (X, Y)</span>
+      <input type="file" id="texFile" accept="image/*" style="display:none">
+    </div>
+    <div class="field" id="behRow"><span>Behavior in game</span>
+      <select id="beh">
+        <option value="solid">Solid (you collide)</option>
+        <option value="decor">Decoration (walk through)</option>
+        <option value="hazard">Hazard (respawns you)</option>
+        <option value="bounce">Bounce (launches you)</option>
+        <option value="goal">Goal (finish)</option>
+        <option value="spawn">Player spawn</option>
+      </select></div>
+    <div class="field" id="propsRow">
+      <button id="propsHead"><span class="ttl">Properties</span><span class="badge" id="propsBadge"></span><i class="chev"></i></button>
+      <div id="propsBody">
+        <input id="propSearch" type="search" placeholder="Search properties (try: ladder, glass, fog)" autocomplete="off">
+        <div id="propsList"></div>
+        <div id="propEmpty">No matching properties.</div>
+      </div>
+    </div>
+      </div>
+    </div>
+  </section>
+  <section id="actions" class="panel">
+    <div class="phead"><i class="chev"></i><span>Actions</span></div>
+    <div class="pbody">
+      <div id="noSel2" class="muted">Select an object to give it a script or rules.</div>
+      <div id="insp2" style="display:none">
+    <div class="field" id="scriptRow"><span>Script <i class="muted" style="font-style:normal">(plain English, one line per thing)</i> · <a href="#" id="scrTut" style="color:var(--accent)">Tutorial (opens as plain text)</a></span>
+      <textarea id="scr" rows="6" spellcheck="false" placeholder="when I touch this: say Hello!" style="width:100%;box-sizing:border-box;background:#262626;color:inherit;border:1px solid var(--line);border-radius:6px;padding:6px;font:12px/1.5 ui-monospace,Consolas,monospace;resize:vertical"></textarea>
+      <div id="scrStat" class="sub muted" style="margin:3px 0 5px;font-size:11px;line-height:1.4"></div>
+      <select id="scrEx" style="width:100%"></select>
+      <details style="margin-top:6px;font-size:11.5px;line-height:1.5;color:var(--muted)"><summary style="cursor:pointer">What can I write?</summary>
+        <p style="margin:5px 0"><b>Format:</b> <code>when ...: do this, do that</code> (commas between steps)</p>
+        <p style="margin:5px 0"><b>When:</b> I touch this · I press E · I press E near this · I press E while touching this · I press Shift and E · I type hello · I click this · I get near this · I leave this · game starts · always (every frame) · every 3 seconds · after 5 seconds. Add <code>if counter is at least 3</code> to make it conditional.</p>
+        <p style="margin:5px 0"><b>Do:</b> move up 3 · slide up 3 (opens, then closes next time) · slide right 6 in 3 seconds · move up 2 per second · spin 90 · turn 90 · stop · hide · show · toggle · color red · say Hello · wait 2 · respawn · win · save checkpoint · launch 15 · teleport to Cube 2 · add 1 to counter · take 1 from counter · set counter to 0</p>
+        <p style="margin:5px 0">To affect another object, put its name in the step: <code>hide Door</code>, <code>slide up 3 Door</code>. No name = this object. Directions: up down left right forward back.</p></details></div>
+    <div class="field" id="actRow">
+      <button id="actHead"><span class="ttl">Old rule cards (advanced)</span><span class="badge" id="actBadge"></span><i class="chev"></i></button>
+      <div id="actBody">
+        <div id="actHelp">Make things happen in play mode. Each rule is a <b>When</b> (a key press, touching this object, a timer…) and a <b>Do</b> (move or rotate something, show or hide it, teleport you…). Example: a door that slides up when you press E.</div>
+        <div id="actList"></div>
+        <button id="actAdd" class="wide">+ Add rule</button>
+      </div>
+    </div>
+  </div>
+    </div>
+  </section>
+  <section id="left" class="panel">
+    <div class="phead"><i class="chev"></i><span>Layers</span></div>
+    <div class="pbody lay"><ul id="list"></ul></div>
+  </section>
+</div>
+
+<div id="status"><span id="stObj"></span><span class="spacer"></span><span>WASD fly &middot; Q/E down/up &middot; Shift fast &middot; drag to look &middot; scroll to move &middot; middle-drag to pan</span></div>
+
+<div id="hint"></div>
+<div id="dragChip"></div>
+
+<div id="tabs"></div>
+<div id="dlg"><div class="card"><p id="dlgMsg"></p><div class="row"><button id="dlgYes" class="pri"></button><button id="dlgNo"></button><button id="dlgCancel">Cancel</button></div></div></div>
+<div id="home">
+  <aside>
+    <div class="hbrand"><i class="mark">Bk</i><span>Blockyard</span></div>
+    <button class="hbtn pri" id="hNew">New project</button>
+    <button class="hbtn" id="hOpen">Open...</button>
+    <button class="hbtn" id="hBack" style="display:none">Back to editor</button>
+    <p class="hnote" id="homeNote">Projects save automatically in this browser. Use File &gt; Save to file to keep a .bko copy you can back up or share. You can also drop a .bko file anywhere to open it.</p>
+  </aside>
+  <main><h2>Projects</h2><div id="homeGrid"></div></main>
+</div>
+<div id="hud">
+  <div id="crosshair"></div>
+  <div id="stats"><span id="coinStat"></span><span id="timeStat"></span></div>
+  <div id="tip">WASD move · Shift sprint · Space jump · hold W against a climbable surface to climb · Esc pause</div>
+  <div id="toast"></div>
+</div>
+<div id="pause"><div class="card">
+  <h2>Paused</h2><p>Click Resume to keep exploring.</p>
+  <button id="resume" style="background:var(--go);color:#04210f;border-color:var(--go)">Resume</button>
+  <button id="back">Back to editor</button>
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/TransformControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/OBJLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/PLYLoader.js"></script>
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const rd = v => +v.toFixed(3);
+const deg = THREE.MathUtils.radToDeg, rad = THREE.MathUtils.degToRad;
+
+/* ---------- renderer / scene ---------- */
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+$('#view').appendChild(renderer.domElement);
+
+const SKY = 0x8ec5f0;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(SKY);
+scene.fog = new THREE.Fog(SKY, 70, 180);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x5b6b7a, 0.75));
+const sun = new THREE.DirectionalLight(0xffffff, 0.9);
+sun.position.set(25, 40, 15);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, {left:-45, right:45, top:45, bottom:-45, near:1, far:120});
+scene.add(sun);
+
+/* a small sky/studio environment, so Roughness and Metalness have something to reflect */
+(function(){
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const es = new THREE.Scene();
+  const g = new THREE.SphereGeometry(50, 32, 16), pos = g.attributes.position, col = [];
+  const top = new THREE.Color(0xbfe0ff), mid = new THREE.Color(0xffffff), bot = new THREE.Color(0x4a5560), c = new THREE.Color();
+  for (let i = 0; i < pos.count; i++){
+    const y = pos.getY(i) / 50;
+    if (y > 0) c.copy(mid).lerp(top, y); else c.copy(mid).lerp(bot, -y);
+    col.push(c.r, c.g, c.b);
+  }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  es.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({vertexColors:true, side:THREE.BackSide})));
+  [[20,30,10],[-25,20,-15],[0,12,-30],[0,45,0]].forEach(p => {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(14,14,2), new THREE.MeshBasicMaterial({color:new THREE.Color(3,3,3)}));
+    b.position.set(...p); b.lookAt(0,0,0); es.add(b);
+  });
+  scene.environment = pmrem.fromScene(es, .02).texture;
+  pmrem.dispose();
+})();
+
+const world = new THREE.Group();
+scene.add(world);
+
+/* editor-only markers: spin rings, bounce arrows (never shown in play mode) */
+const marks = new THREE.Group();
+scene.add(marks);
+const spinMarks = new Map(), bounceMarks = new Map();
+const MARK_SPIN = new THREE.MeshBasicMaterial({color:0xffb454, transparent:true, opacity:.9, depthTest:false, side:THREE.DoubleSide, fog:false});
+const MARK_BOUNCE = new THREE.MeshBasicMaterial({color:0x5ec8ff, transparent:true, opacity:.9, depthTest:false, fog:false});
+const RING_GEO = new THREE.TorusGeometry(1, .035, 8, 48, Math.PI * 1.6);
+const SPIN_HEAD = new THREE.ConeGeometry(.12, .3, 12);
+const SHAFT_GEO = new THREE.CylinderGeometry(.05, .05, 1, 8);
+const ARROW_HEAD = new THREE.ConeGeometry(.18, .36, 12);
+const CLIMB_MAT = new THREE.MeshBasicMaterial({color:0x3ddc84, wireframe:true, transparent:true, opacity:.55, depthWrite:false, fog:false});
+function mkSpinMark(){
+  const g = new THREE.Group(), spinner = new THREE.Group(), flat = new THREE.Group();
+  const ring = new THREE.Mesh(RING_GEO, MARK_SPIN);
+  const a = Math.PI * 1.6;
+  const head = new THREE.Mesh(SPIN_HEAD, MARK_SPIN);
+  head.position.set(Math.cos(a), Math.sin(a), 0); head.rotation.z = a;
+  flat.add(ring, head); spinner.add(flat); g.add(spinner);
+  g.renderOrder = 10; ring.renderOrder = head.renderOrder = 10;
+  return {g, spinner, flat};
+}
+function mkBounceMark(){
+  const g = new THREE.Group();
+  const shaft = new THREE.Mesh(SHAFT_GEO, MARK_BOUNCE), head = new THREE.Mesh(ARROW_HEAD, MARK_BOUNCE);
+  shaft.renderOrder = head.renderOrder = 10;
+  g.add(shaft, head);
+  return {g, shaft, head};
+}
+function syncMarks(dt){
+  marks.visible = mode === 'edit';
+  if (mode !== 'edit') return;
+  const seenS = new Set(), seenB = new Set();
+  world.children.forEach(m => {
+    const u = m.userData, top = m.position.y + Math.abs(m.scale.y) * .5 + .05;
+    if (u.behavior === 'spawn') return;
+    const sp = u.props.spin;
+    if (sp){
+      seenS.add(m);
+      let e = spinMarks.get(m); if (!e){ e = mkSpinMark(); spinMarks.set(m, e); marks.add(e.g); }
+      e.g.position.set(m.position.x, top, m.position.z);
+      e.g.scale.setScalar(Math.max(.6, Math.max(Math.abs(m.scale.x), Math.abs(m.scale.z)) * .7) + .2);
+      e.flat.rotation.x = sp > 0 ? -Math.PI / 2 : Math.PI / 2;     // arc runs the same way the object turns
+      e.spinner.rotation.y += rad(sp) * dt;
+    }
+    if (u.behavior === 'bounce'){
+      seenB.add(m);
+      let e = bounceMarks.get(m); if (!e){ e = mkBounceMark(); bounceMarks.set(m, e); marks.add(e.g); }
+      const L = clamp(u.props.bounce / 16 * 1.5, .3, 6);
+      e.g.position.set(m.position.x, top, m.position.z);
+      e.shaft.scale.y = L; e.shaft.position.y = L / 2; e.head.position.y = L + .18;
+    }
+  });
+  [[spinMarks, seenS], [bounceMarks, seenB]].forEach(([map, seen]) => map.forEach((e, m) => {
+    if (!seen.has(m)){ marks.remove(e.g); map.delete(m); }
+  }));
+}
+
+const grid = new THREE.GridHelper(80, 80, 0x000000, 0x000000);
+grid.material.transparent = true; grid.material.opacity = 0.14; grid.position.y = 0.01;
+scene.add(grid);
+
+/* ---------- editor camera ---------- */
+const editCam = new THREE.PerspectiveCamera(60, 1, 0.1, 600);
+editCam.position.set(7, 5, 9);
+const orbit = new THREE.OrbitControls(editCam, renderer.domElement);
+orbit.target.set(0, .8, 0);
+orbit.enableDamping = true;
+orbit.dampingFactor = .12;
+orbit.rotateSpeed = .8;
+orbit.screenSpacePanning = false;          // pan along the ground, not through the screen
+orbit.enableZoom = false;                   // the wheel moves you forward/back instead (see below)
+orbit.minDistance = 2;
+orbit.maxDistance = 140;
+orbit.mouseButtons = {LEFT:-1, MIDDLE:THREE.MOUSE.PAN, RIGHT:-1};   // left/right drag = look (below), middle drag = pan
+orbit.enableRotate = false;                 // dragging turns your head in place instead (free look, see below)
+orbit.minPolarAngle = 0; orbit.maxPolarAngle = Math.PI;   // no limit, so you can look up and fly back down
+
+/* ---------- transform gizmo: axis-only, small, snapped ---------- */
+const tc = new THREE.TransformControls(editCam, renderer.domElement);
+tc.setSize(.75);
+scene.add(tc);
+// Strip the free-drag handles (planes, center cube, screen-space and trackball rings)
+// so every drag is locked to a single axis.
+(function trimGizmo(){
+  const FREE = new Set(['XY','YZ','XZ','XYZ','E','XYZE']);
+  const g = tc._gizmo;
+  ['gizmo','picker'].forEach(set => ['translate','rotate','scale'].forEach(mode => {
+    const grp = g[set][mode];
+    grp.children.filter(c => FREE.has(c.name)).forEach(c => grp.remove(c));
+  }));
+})();
+tc.addEventListener('dragging-changed', e => { orbit.enabled = !e.value; if (!e.value){ limit(selected); touch(); } });
+tc.addEventListener('objectChange', () => { limit(selected); refreshInspector(); touch(); });
+
+/* ---------- limits (keep things from getting lost or inverted) ---------- */
+const LIM = {xz:100, yMin:-20, yMax:100, sMin:.05, sMax:200};
+function limit(m){
+  if (!m) return;
+  const p = m.position, s = m.scale;
+  p.x = clamp(p.x, -LIM.xz, LIM.xz); p.z = clamp(p.z, -LIM.xz, LIM.xz); p.y = clamp(p.y, LIM.yMin, LIM.yMax);
+  s.x = clamp(Math.abs(s.x), LIM.sMin, LIM.sMax);
+  s.y = clamp(Math.abs(s.y), LIM.sMin, LIM.sMax);
+  s.z = clamp(Math.abs(s.z), LIM.sMin, LIM.sMax);
+}
+
+/* ---------- objects ---------- */
+const GEO = {
+  cube:     () => new THREE.BoxGeometry(1,1,1),
+  sphere:   () => new THREE.SphereGeometry(.5, 32, 20),
+  cylinder: () => new THREE.CylinderGeometry(.5,.5,1,32),
+  cone:     () => new THREE.ConeGeometry(.5,1,32)
+};
+const GLOW = {pickup:.55, hazard:.5, bounce:.45, goal:.55, spawn:.3};
+const TAGS = {solid:'', decor:'decor', pickup:'pickup', hazard:'hazard', bounce:'bounce', goal:'goal', spawn:'spawn'};
+
+/* ---------- per-object properties ---------- */
+const PROPS = [
+  {key:'alwaysShow',    label:'Always show',      type:'bool',  def:false, hint:'Ignores distance fog and is never culled (best seen far from the camera)', kw:'visible fog distance cull far'},
+  {key:'visibleInGame', label:'Visible in game',  type:'bool',  def:true,  hint:'Hidden in play mode. The editor shows it as a faint ghost', kw:'hidden invisible hide show'},
+  {key:'transparent',   label:'Transparent',      type:'bool',  def:false, hint:'See-through, like glass', kw:'glass alpha see-through clear'},
+  {key:'opacity',       label:'Opacity',          type:'range', def:1, min:0, max:1, step:.05, hint:'Below 1 turns Transparent on', kw:'alpha fade see-through'},
+  {key:'climbable',     label:'Is climbable',     type:'bool',  def:false, hint:'Hold W against it in play mode to climb. Shown as a green mesh in the editor', kw:'ladder climb wall vine rope'},
+  {key:'castShadow',    label:'Casts shadow',     type:'bool',  def:true,  hint:'', kw:'shadows light'},
+  {key:'receiveShadow', label:'Receives shadow',  type:'bool',  def:true,  hint:'', kw:'shadows light'},
+  {key:'wireframe',     label:'Wireframe',        type:'bool',  def:false, hint:'Draw edges only', kw:'mesh outline lines'},
+  {key:'doubleSided',   label:'Double sided',     type:'bool',  def:false, hint:'Show both faces of every surface', kw:'faces backface inside'},
+  {key:'roughness',     label:'Roughness',        type:'range', def:.8, min:0, max:1, step:.05, hint:'0 is shiny, 1 is matte', kw:'shiny matte gloss material'},
+  {key:'metalness',     label:'Metalness',        type:'range', def:.05, min:0, max:1, step:.05, hint:'', kw:'metal material shiny'},
+  {key:'glow',          label:'Glow',             type:'range', def:0, min:0, max:1, step:.05, hint:'Makes the color self-lit', kw:'emissive light bright'},
+  {key:'bounce',        label:'Bounce strength',  type:'number', def:16, min:1, max:60, step:1, hint:'Launch speed. Only used when Behavior is Bounce; the blue arrow shows its strength', kw:'jump pad spring launch'},
+  {key:'spin',          label:'Spin speed',       type:'number', def:0, min:-720, max:720, step:15, hint:'Degrees per second. The orange ring previews direction and speed in the editor', kw:'rotate turn rotation'},
+  {key:'seat',          label:'Seat',             type:'bool',  def:false, hint:'Players can sit on it: press E close to it in play mode, Space to get up', kw:'chair sit sitting seat bench'}
+];
+const DEFAULT_PROPS = {};
+PROPS.forEach(d => DEFAULT_PROPS[d.key] = d.def);
+const nameCount = {};
+
+/* ---------- textures ---------- */
+const texData = {};   // id -> data URL (kept out of the undo history; objects only reference the id)
+const imgCache = {};  // id -> loaded HTMLImageElement
+function registerTex(id, url, cb){
+  texData[id] = url;
+  const img = new Image();
+  img.onload = () => {
+    imgCache[id] = img;
+    world.children.forEach(m => { if (m.userData.tex === id) applyTex(m); });
+    if (cb) cb();
+  };
+  img.src = url;
+}
+function applyTex(m){
+  const mat = m.material, id = m.userData.tex, img = id && imgCache[id];
+  if (mat.map){ mat.map.dispose(); mat.map = null; }
+  if (img){
+    const t = new THREE.Texture(img);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(m.userData.repeat[0], m.userData.repeat[1]);
+    t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    t.needsUpdate = true;
+    mat.map = t;
+  }
+  mat.emissiveMap = mat.map;                 // so Glow lights the texture, not just a flat color
+  mat.needsUpdate = true;
+}
+function readImage(file, max = 1024){      // downscale big photos so scenes stay light
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onerror = rej;
+    fr.onload = () => {
+      const img = new Image();
+      img.onerror = rej;
+      img.onload = () => {
+        const k = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        res(c.toDataURL(file.type === 'image/png' ? 'image/png' : 'image/jpeg', .9));
+      };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+const cap = s => s[0].toUpperCase() + s.slice(1);
+
+/* ---------- imported models (.obj .glb .gltf .stl .ply) ----------
+   Every import is baked into one welded mesh, centred and scaled so its longest side is 1,
+   so it behaves like any other shape (color, texture, scale, behaviors). Collision uses its bounding box. */
+const MAX_TRIS = 120000;
+const modelData = {};      // id -> {name, size, pos, nor, uv, idx}
+const modelJSON = {};      // id -> compact JSON form used for saving (cached)
+const modelGeoCache = {};
+function b64(a){
+  const u = new Uint8Array(a.buffer, a.byteOffset, a.byteLength); let s = '';
+  for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+function fromB64(s, T){
+  const bin = atob(s), u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return new T(u.buffer);
+}
+function modelToJSON(id){
+  if (modelJSON[id]) return modelJSON[id];
+  const r = modelData[id];
+  return modelJSON[id] = {name:r.name, size:r.size, p:b64(r.pos), n:b64(r.nor), u:b64(r.uv), i:b64(r.idx), it:r.idx instanceof Uint16Array ? 16 : 32, g:r.grp || null};
+}
+function registerModel(id, j){
+  modelData[id] = {name:j.name, size:j.size, pos:fromB64(j.p, Float32Array), nor:fromB64(j.n, Int8Array),
+    uv:fromB64(j.u, Float32Array), idx:fromB64(j.i, j.it === 16 ? Uint16Array : Uint32Array), grp:j.g || null};
+  modelJSON[id] = j;
+}
+function modelGeo(id){
+  if (modelGeoCache[id]) return modelGeoCache[id];
+  const r = modelData[id], g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(r.pos, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(r.nor, 3, true));
+  g.setAttribute('uv', new THREE.BufferAttribute(r.uv, 2));
+  g.setIndex(new THREE.BufferAttribute(r.idx, 1));
+  g.computeBoundingSphere();
+  return modelGeoCache[id] = g;
+}
+function collectParts(obj){
+  const parts = [];
+  if (obj.isBufferGeometry) parts.push({g:obj.clone(), mat:null});
+  else {
+    obj.updateMatrixWorld(true);
+    obj.traverse(o => {
+      if (o.isMesh && o.geometry){
+        const g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld);
+        parts.push({g, mat:Array.isArray(o.material) ? o.material[0] : o.material});
+      }
+    });
+  }
+  return parts.filter(p => p.g.attributes.position && p.g.attributes.position.count);
+}
+function bakeModel(parts, name){
+  if (!parts.length) throw new Error('No mesh data was found in that file.');
+  const box = new THREE.Box3(); let tris = 0;
+  parts.forEach(({g}) => { g.computeBoundingBox(); box.union(g.boundingBox); tris += (g.index ? g.index.count : g.attributes.position.count) / 3; });
+  if (tris > MAX_TRIS) throw new Error(`That model has ${Math.round(tris).toLocaleString()} triangles; the limit is ${MAX_TRIS.toLocaleString()}. Simplify it first.`);
+  const size = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
+  const k = 1 / (Math.max(size.x, size.y, size.z) || 1);
+  const pos = [], nor = [], uv = [], idx = [], seen = new Map();
+  parts.forEach(({g}) => {
+    if (!g.attributes.normal) g.computeVertexNormals();
+    const P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, I = g.index, n = I ? I.count : P.count;
+    for (let i = 0; i < n; i++){
+      const v = I ? I.getX(i) : i;
+      const x = (P.getX(v) - ctr.x) * k, y = (P.getY(v) - ctr.y) * k, z = (P.getZ(v) - ctr.z) * k;
+      let nx = N.getX(v), ny = N.getY(v), nz = N.getZ(v); const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+      const u = U ? U.getX(v) : 0, w = U ? U.getY(v) : 0;
+      const key = [Math.round(x*1e5), Math.round(y*1e5), Math.round(z*1e5), Math.round(nx*100), Math.round(ny*100), Math.round(nz*100), Math.round(u*1e4), Math.round(w*1e4)].join();
+      let j = seen.get(key);
+      if (j === undefined){
+        j = pos.length / 3; seen.set(key, j);
+        pos.push(x, y, z); nor.push(Math.round(nx*127), Math.round(ny*127), Math.round(nz*127)); uv.push(u, w);
+      }
+      idx.push(j);
+    }
+  });
+  return {name, center:[ctr.x, ctr.y, ctr.z], span:1 / k, size:[size.x*k, size.y*k, size.z*k], pos:new Float32Array(pos), nor:new Int8Array(nor), uv:new Float32Array(uv),
+    idx:(pos.length / 3 > 65535 ? Uint32Array : Uint16Array).from(idx)};
+}
+function grabTexture(parts){                 // pull the first color image out of a glTF/OBJ material, if it has one
+  for (const {mat} of parts){
+    const map = mat && mat.map, img = map && map.image; if (!img) continue;
+    try {
+      const w = img.width || img.videoWidth, h = img.height || img.videoHeight; if (!w || !h) continue;
+      const k = Math.min(1, 1024 / Math.max(w, h)), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+      const x = c.getContext('2d');
+      if (map.flipY === false){ x.translate(0, c.height); x.scale(1, -1); }   // glTF images are stored top-down
+      x.drawImage(img, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', .9);
+    } catch(e){}
+  }
+  return null;
+}
+const MODEL_EXT = ['obj','glb','gltf','stl','ply'];
+const extOf = f => (f.name.split('.').pop() || '').toLowerCase();
+async function parseModelFile(file){
+  const ext = extOf(file);
+  if (ext === 'obj') return new THREE.OBJLoader().parse(await file.text());
+  if (ext === 'stl') return new THREE.STLLoader().parse(await file.arrayBuffer());
+  if (ext === 'ply') return new THREE.PLYLoader().parse(await file.arrayBuffer());
+  const data = ext === 'glb' ? await file.arrayBuffer() : await file.text();
+  return new Promise((res, rej) => new THREE.GLTFLoader().parse(data, '', g => res(g.scene), rej));
+}
+async function importModel(file){
+  const name = file.name.replace(/\.[^.]+$/, '');
+  try {
+    flash('Importing ' + file.name + '…');
+    const parts = collectParts(await parseModelFile(file));
+    const rec = bakeModel(parts, name);
+    const id = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    modelData[id] = rec;
+    const url = grabTexture(parts), withColor = parts.find(p => p.mat && p.mat.color);
+    const t = orbit.target, s = 3;
+    const m = make({kind:'model', model:id, name, pos:[Math.round(t.x), rd(rec.size[1] * s / 2), Math.round(t.z)], scale:[s,s,s],
+      color: withColor ? '#' + withColor.mat.color.getHexString() : undefined});
+    if (url){
+      const tid = 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      registerTex(tid, url, () => {
+        if (m.parent !== world) return;
+        m.userData.tex = tid; m.userData.repeat = [1,1]; m.material.color.set('#ffffff');
+        applyTex(m); look(m); refreshInspector(true); touch();
+      });
+    }
+    select(m); touch(); flash('Imported ' + file.name);
+  } catch(err){
+    console.error(err); alert('Could not import ' + file.name + '.\n' + (err && err.message ? err.message : err));
+  }
+}
+
+/* ---------- CSG (BSP trees): used by Group to cut holes out of solids ---------- */
+const CEPS = 1e-5;
+class CV {
+  constructor(x,y,z,nx,ny,nz,u,v){ this.x=x; this.y=y; this.z=z; this.nx=nx; this.ny=ny; this.nz=nz; this.u=u; this.v=v; }
+  clone(){ return new CV(this.x,this.y,this.z,this.nx,this.ny,this.nz,this.u,this.v); }
+  flip(){ this.nx=-this.nx; this.ny=-this.ny; this.nz=-this.nz; }
+  lerp(o,t){
+    let nx = this.nx + (o.nx-this.nx)*t, ny = this.ny + (o.ny-this.ny)*t, nz = this.nz + (o.nz-this.nz)*t;
+    const l = Math.hypot(nx,ny,nz) || 1; nx/=l; ny/=l; nz/=l;
+    return new CV(this.x+(o.x-this.x)*t, this.y+(o.y-this.y)*t, this.z+(o.z-this.z)*t, nx,ny,nz, this.u+(o.u-this.u)*t, this.v+(o.v-this.v)*t);
+  }
+}
+class CPlane {
+  constructor(nx,ny,nz,w){ this.nx=nx; this.ny=ny; this.nz=nz; this.w=w; }
+  static from(a,b,c){
+    const ux=b.x-a.x, uy=b.y-a.y, uz=b.z-a.z, vx=c.x-a.x, vy=c.y-a.y, vz=c.z-a.z;
+    let nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx;
+    const l = Math.hypot(nx,ny,nz); if (l < 1e-12) return null;
+    nx/=l; ny/=l; nz/=l;
+    return new CPlane(nx,ny,nz, nx*a.x+ny*a.y+nz*a.z);
+  }
+  clone(){ return new CPlane(this.nx,this.ny,this.nz,this.w); }
+  flip(){ this.nx=-this.nx; this.ny=-this.ny; this.nz=-this.nz; this.w=-this.w; }
+  splitPolygon(poly, cf, cb, front, back){
+    const COP=0, FR=1, BK=2, SP=3; let type = 0; const types = [];
+    for (const v of poly.vs){
+      const t = this.nx*v.x + this.ny*v.y + this.nz*v.z - this.w;
+      const ty = t < -CEPS ? BK : t > CEPS ? FR : COP;
+      type |= ty; types.push(ty);
+    }
+    if (type === COP){ ((this.nx*poly.plane.nx + this.ny*poly.plane.ny + this.nz*poly.plane.nz) > 0 ? cf : cb).push(poly); }
+    else if (type === FR) front.push(poly);
+    else if (type === BK) back.push(poly);
+    else {
+      const f = [], b = [], n = poly.vs.length;
+      for (let i = 0; i < n; i++){
+        const j = (i+1) % n, ti = types[i], tj = types[j], vi = poly.vs[i], vj = poly.vs[j];
+        if (ti !== BK) f.push(vi);
+        if (ti !== FR) b.push(ti !== BK ? vi.clone() : vi);
+        if ((ti | tj) === SP){
+          const t = (this.w - (this.nx*vi.x + this.ny*vi.y + this.nz*vi.z)) /
+                    (this.nx*(vj.x-vi.x) + this.ny*(vj.y-vi.y) + this.nz*(vj.z-vi.z));
+          const v = vi.lerp(vj, t); f.push(v); b.push(v.clone());
+        }
+      }
+      if (f.length >= 3) front.push(new CPoly(f, poly.plane.clone()));
+      if (b.length >= 3) back.push(new CPoly(b, poly.plane.clone()));
+    }
+  }
+}
+class CPoly {
+  constructor(vs, plane){ this.vs = vs; this.plane = plane; }
+  clone(){ return new CPoly(this.vs.map(v => v.clone()), this.plane.clone()); }
+  flip(){ this.vs.reverse(); this.vs.forEach(v => v.flip()); this.plane.flip(); }
+}
+class CNode {
+  constructor(polys){ this.plane = null; this.front = null; this.back = null; this.polys = []; if (polys) this.build(polys); }
+  invert(){
+    this.polys.forEach(p => p.flip());
+    if (this.plane) this.plane.flip();
+    if (this.front) this.front.invert();
+    if (this.back) this.back.invert();
+    const t = this.front; this.front = this.back; this.back = t;
+  }
+  clipPolygons(polys){
+    if (!this.plane) return polys.slice();
+    let f = [], b = [];
+    polys.forEach(p => this.plane.splitPolygon(p, f, b, f, b));
+    f = this.front ? this.front.clipPolygons(f) : f;
+    b = this.back ? this.back.clipPolygons(b) : [];
+    return f.concat(b);
+  }
+  clipTo(bsp){
+    this.polys = bsp.clipPolygons(this.polys);
+    if (this.front) this.front.clipTo(bsp);
+    if (this.back) this.back.clipTo(bsp);
+  }
+  allPolygons(){
+    let p = this.polys.slice();
+    if (this.front) p = p.concat(this.front.allPolygons());
+    if (this.back) p = p.concat(this.back.allPolygons());
+    return p;
+  }
+  build(polys){
+    if (!polys.length) return;
+    if (!this.plane) this.plane = polys[0].plane.clone();
+    const f = [], b = [];
+    polys.forEach(p => this.plane.splitPolygon(p, this.polys, this.polys, f, b));
+    if (f.length){ if (!this.front) this.front = new CNode(); this.front.build(f); }
+    if (b.length){ if (!this.back) this.back = new CNode(); this.back.build(b); }
+  }
+}
+function csgUnion(a, b){ a.clipTo(b); b.clipTo(a); b.invert(); b.clipTo(a); b.invert(); a.build(b.allPolygons()); return a; }
+function csgSubtract(a, b){ a.invert(); a.clipTo(b); b.clipTo(a); b.invert(); b.clipTo(a); b.invert(); a.build(b.allPolygons()); a.invert(); return a; }
+function csgPolys(mesh){                    // the mesh as world-space polygons
+  mesh.updateMatrixWorld(true);
+  const g = mesh.geometry, P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, I = g.index;
+  const mw = mesh.matrixWorld, nm = new THREE.Matrix3().getNormalMatrix(mw);
+  const out = [], p = new THREE.Vector3(), nn = new THREE.Vector3(), n = I ? I.count : P.count;
+  for (let i = 0; i + 2 < n; i += 3){
+    const vs = [];
+    for (let k = 0; k < 3; k++){
+      const v = I ? I.getX(i + k) : i + k;
+      p.set(P.getX(v), P.getY(v), P.getZ(v)).applyMatrix4(mw);
+      if (N) nn.set(N.getX(v), N.getY(v), N.getZ(v)).applyMatrix3(nm).normalize(); else nn.set(0,1,0);
+      vs.push(new CV(p.x, p.y, p.z, nn.x, nn.y, nn.z, U ? U.getX(v) : 0, U ? U.getY(v) : 0));
+    }
+    const pl = CPlane.from(vs[0], vs[1], vs[2]);
+    if (pl) out.push(new CPoly(vs, pl));       // skips zero-area triangles (sphere poles, cone tips)
+  }
+  return out;
+}
+function csgCombine(solids, holes){
+  let res = null;
+  solids.forEach(m => { const n = new CNode(csgPolys(m)); res = res ? csgUnion(res, n) : n; });
+  holes.forEach(m => { res = csgSubtract(res, new CNode(csgPolys(m))); });
+  const polys = res.allPolygons(), pos = [], nor = [], uv = [];
+  polys.forEach(p => {
+    const v = p.vs;
+    for (let i = 1; i < v.length - 1; i++) [v[0], v[i], v[i+1]].forEach(a => { pos.push(a.x, a.y, a.z); nor.push(a.nx, a.ny, a.nz); uv.push(a.u, a.v); });
+  });
+  if (!pos.length) return null;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  return g;
+}
+
+const HOLE_MAT = new THREE.MeshBasicMaterial({color:0x6b7685, wireframe:true, transparent:true, opacity:.7, depthWrite:false, fog:false});
+function look(m){
+  const u = m.userData, b = u.behavior, mat = m.material, p = u.props, spawn = b === 'spawn';
+  const ghost = !p.visibleInGame && mode !== 'play';        // hidden-in-game objects show faintly in the editor
+  const hole = !!u.hole;
+  const tr = p.transparent || spawn || ghost || hole;
+  let op = p.transparent ? p.opacity : 1;
+  if (spawn) op = Math.min(op, .5);
+  if (ghost) op = Math.min(op, .3);
+  if (hole) op = Math.min(op, .35);
+  mat.transparent = tr;
+  mat.opacity = tr ? op : 1;
+  mat.depthWrite = !tr;
+  mat.wireframe = p.wireframe;
+  mat.side = p.doubleSided ? THREE.DoubleSide : THREE.FrontSide;
+  mat.fog = !p.alwaysShow;
+  m.frustumCulled = !p.alwaysShow;
+  mat.roughness = p.roughness; mat.metalness = p.metalness;
+  m.castShadow = p.castShadow && !spawn; m.receiveShadow = p.receiveShadow;
+  if (hole){ mat.emissive.set(0x9aa3ad); mat.emissiveIntensity = .9; }        // holes read as pale gray ghosts
+  else {
+    const g = Math.max(GLOW[b] || 0, p.glow);
+    mat.emissive.set(g > 0 ? mat.color : 0x000000);
+    mat.emissiveIntensity = g;
+  }
+  if (hole){                                                                   // gray wireframe overlay (editor only)
+    if (!u.hm){ const c = new THREE.Mesh(m.geometry, HOLE_MAT); c.scale.setScalar(1.003); c.raycast = () => {}; m.add(c); u.hm = c; }
+    u.hm.visible = mode !== 'play';
+  } else if (u.hm){ m.remove(u.hm); u.hm = null; }
+  // climbable: green wireframe overlay in the editor
+  if (p.climbable && b !== 'spawn'){
+    if (!u.cm){
+      const c = new THREE.Mesh(m.geometry, CLIMB_MAT);
+      c.scale.setScalar(1.004); c.raycast = () => {};
+      m.add(c); u.cm = c;
+    }
+    u.cm.visible = mode !== 'play';
+  } else if (u.cm){ m.remove(u.cm); u.cm = null; }
+  const sig = [tr, mat.wireframe, mat.side, mat.fog, mat.depthWrite, m.receiveShadow].join();
+  if (u._sig !== sig){ u._sig = sig; mat.needsUpdate = true; }   // only recompile when a shader-level flag changed
+}
+const newUid = () => 'o' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3);
+function make(d){
+  if (d.kind === 'spawn')   // scenes saved by the older version
+    d = Object.assign({}, d, {kind:'cube', behavior:'spawn', scale:[1,.1,1]});
+  if (!d.base && d.locked && d.kind === 'cube' && d.name === 'Cube 1' && d.scale && d.scale[0] >= 60 && d.scale[2] >= 60)
+    d = Object.assign({}, d, {base:true, name:'Baseplate'});          // scenes saved before the baseplate had a name
+  const isModel = d.kind === 'model';
+  if (isModel && !modelData[d.model]) return null;                    // its model data is missing
+  const m = new THREE.Mesh(isModel ? modelGeo(d.model) : GEO[d.kind](), new THREE.MeshStandardMaterial({color: d.color || '#c9c4b8', roughness:.8, metalness:.05, envMapIntensity:.5}));
+  m.userData.kind = d.kind;
+  m.userData.behavior = d.behavior === 'pickup' ? 'decor' : (d.behavior || 'solid');   // coins were removed; old pickups become decoration
+  m.userData.locked = !!d.locked;
+  m.userData.base = !!d.base;                 // the baseplate can't be picked by clicking in the viewport
+  m.userData.hole = !!d.hole;                 // negative block: cuts out of solids when grouped
+  m.userData.uid = d.uid || newUid();         // stable id so rules can point at other objects
+  m.userData.actions = (d.actions || []).map(a => Object.assign({}, a));
+  m.userData.script = d.script || '';
+  m.userData.model = isModel ? d.model : null;
+  m.userData.bsize = isModel ? modelData[d.model].size : null;
+  m.userData.props = Object.assign({}, DEFAULT_PROPS, d.props || {});
+  m.userData.tex = d.tex || null;
+  m.userData.repeat = d.repeat ? d.repeat.slice() : [1,1];
+  nameCount[d.kind] = (nameCount[d.kind] || 0) + 1;
+  m.name = d.name || (cap(d.kind) + ' ' + nameCount[d.kind]);
+  m.position.fromArray(d.pos || [0,.5,0]);
+  m.rotation.set(...(d.rot || [0,0,0]));
+  m.scale.fromArray(d.scale || [1,1,1]);
+  m.receiveShadow = true;
+  world.add(m); look(m); applyTex(m);
+  return m;
+}
+function ser(m){
+  return {kind:m.userData.kind, name:m.name, pos:m.position.toArray(), rot:[m.rotation.x,m.rotation.y,m.rotation.z],
+    scale:m.scale.toArray(), color:'#'+m.material.color.getHexString(), behavior:m.userData.behavior, locked:!!m.userData.locked,
+    base:!!m.userData.base, hole:!!m.userData.hole, model:m.userData.model || null,
+    script:m.userData.script || '', uid:m.userData.uid, actions:(m.userData.actions || []).map(a => Object.assign({}, a)),
+    tex:m.userData.tex, repeat:m.userData.repeat.slice(), props:Object.assign({}, m.userData.props)};
+}
+const serialize = () => world.children.map(ser);
+
+let drag = null;                              // a shape being dragged from the Add list: {kind, btn, id, sx, sy, x, y, on, at, ghost}
+function addShape(kind, at){
+  const t = orbit.target;
+  const m = make({kind, pos:at || [Math.round(t.x), .5, Math.round(t.z)]});
+  select(m); touch();
+}
+/* Drag a shape from the Add list onto the field. This uses pointer events instead of the browser's own
+   drag-and-drop, so it works in Firefox and on touch screens, shows a ghost where the shape will land,
+   and lets you keep flying (WASD, Q/E, scroll wheel) while you hold it. Esc cancels. */
+const GHOST_MAT = new THREE.MeshBasicMaterial({color:0xffd23f, transparent:true, opacity:.4, depthWrite:false, fog:false});
+const GHOST_EDGE = new THREE.LineBasicMaterial({color:0xffd23f, fog:false});
+const chip = $('#dragChip');
+function endDrag(){
+  if (!drag) return;
+  const g = drag.ghost;
+  if (g){ scene.remove(g); g.geometry.dispose(); g.children.forEach(c => c.geometry.dispose()); }
+  chip.style.display = 'none'; document.body.classList.remove('dragging');
+  drag = null;
+}
+function beginDrag(){
+  const g = new THREE.Mesh(GEO[drag.kind](), GHOST_MAT);
+  g.add(new THREE.LineSegments(new THREE.EdgesGeometry(g.geometry, 30), GHOST_EDGE));
+  g.visible = false; g.renderOrder = 20; g.children[0].renderOrder = 21;
+  scene.add(g);
+  drag.ghost = g; drag.on = true;
+  chip.style.display = 'block'; document.body.classList.add('dragging');
+}
+function dragUpdate(){                        // runs every frame, so the ghost keeps up when the camera moves under a still cursor
+  if (!drag || !drag.on) return;
+  chip.style.transform = `translate(${drag.x + 14}px, ${drag.y + 14}px)`;
+  const over = document.elementFromPoint(drag.x, drag.y) === renderer.domElement;
+  drag.at = over ? dropPoint(drag.x, drag.y) : null;
+  if (drag.at) drag.ghost.position.fromArray(drag.at);
+  drag.ghost.visible = !!drag.at;
+  const txt = cap(drag.kind) + (drag.at ? '' : ' \u00b7 drop it on the field');
+  if (chip.textContent !== txt) chip.textContent = txt;
+  chip.classList.toggle('no', !drag.at);
+}
+document.querySelectorAll('[data-add]').forEach(b => {
+  b.onclick = () => { if (!b._noClick) addShape(b.dataset.add); };        // a plain click still drops it in front of you
+  b.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || mode !== 'edit') return;
+    drag = {kind:b.dataset.add, btn:b, id:e.pointerId, sx:e.clientX, sy:e.clientY, x:e.clientX, y:e.clientY, on:false, at:null, ghost:null};
+    try { b.setPointerCapture(e.pointerId); } catch(_){}
+  });
+});
+addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  drag.x = e.clientX; drag.y = e.clientY;
+  if (!drag.on && Math.hypot(drag.x - drag.sx, drag.y - drag.sy) > 6) beginDrag();
+});
+addEventListener('pointerup', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const d = drag;
+  if (d.on){ d.x = e.clientX; d.y = e.clientY; dragUpdate(); }           // settle on the final spot
+  endDrag();
+  if (!d.on) return;
+  d.btn._noClick = true; setTimeout(() => { d.btn._noClick = false; });   // the click that follows a drag must not add a second shape
+  if (d.at) addShape(d.kind, d.at);
+});
+addEventListener('pointercancel', endDrag);
+document.addEventListener('keydown', e => { if (drag && e.code === 'Escape'){ e.stopImmediatePropagation(); endDrag(); } });
+
+/* ---------- starter scene ---------- */
+function starter(){
+  return [
+    {kind:'cube', name:'Baseplate', pos:[0,-.25,0],  scale:[80,.5,80], color:'#6f7b73', locked:true, base:true},
+    {kind:'cube', pos:[0,1,0],     scale:[2,2,2],    color:'#c9c4b8'},
+    {kind:'cube', pos:[2.6,.5,.4], scale:[1,1,1],    color:'#8aa4c8', rot:[0,.4,0]},
+    {kind:'cube', pos:[-2.4,.75,.6], scale:[1.5,1.5,1.5], color:'#d9a77a'}
+  ];
+}
+function loadScene(arr){
+  select(null);
+  [...world.children].forEach(m => { world.remove(m); m.geometry.dispose(); if (m.material.map) m.material.map.dispose(); m.material.dispose(); });
+  Object.keys(nameCount).forEach(k => delete nameCount[k]);
+  arr.forEach(make);
+  refreshList();
+}
+function loadData(data){                    // accepts {objects, textures} or a plain array (older saves)
+  const objs = Array.isArray(data) ? data : (data.objects || []);
+  const tx = (!Array.isArray(data) && data.textures) || {};
+  Object.keys(tx).forEach(id => { if (!texData[id]) registerTex(id, tx[id]); });
+  const md = (!Array.isArray(data) && data.models) || {};
+  Object.keys(md).forEach(id => { if (!modelData[id]){ try { registerModel(id, md[id]); } catch(e){ console.error(e); } } });
+  loadScene(objs);
+}
+
+/* ---------- selection / UI ---------- */
+let selected = null, selBox = null;
+const XFORM_IDS = ['px','py','pz','rx','ry','rz','sx','sy','sz'];
+const recent = [];                          // objects in the order you last worked with them
+function prevObj(){ return recent.find(o => o !== selected && o.parent === world) || null; }
+function dropFocus(){                       // an old, still-focused field must never hide the new selection's values
+  const a = document.activeElement;
+  if (a && a !== document.body && $('#dock').contains(a)) a.blur();
+}
+let multi = [], multiBoxes = [];            // several selected objects (for Group); `selected` is null while this is active
+function clearMulti(){
+  multiBoxes.forEach(b => { scene.remove(b); b.geometry.dispose(); });
+  multi = []; multiBoxes = [];
+}
+function setMulti(arr){
+  arr = arr.filter(o => o && o.parent === world);
+  if (arr.length < 2){ select(arr[0] || null); return; }
+  dropFocus(); clearMulti();
+  selected = null;
+  if (selBox){ scene.remove(selBox); selBox.geometry.dispose(); selBox = null; }
+  tc.detach();
+  multi = arr.slice();
+  multiBoxes = multi.map(o => { const b = new THREE.BoxHelper(o, 0xffd23f); scene.add(b); return b; });
+  refreshList(); refreshInspector(true);
+}
+function toggleSelect(m){
+  const cur = multi.length ? multi.slice() : (selected ? [selected] : []);
+  const i = cur.indexOf(m);
+  if (i >= 0) cur.splice(i, 1); else cur.push(m);
+  if (cur.length <= 1) select(cur[0] || null); else setMulti(cur);
+}
+function select(m){
+  dropFocus(); clearMulti();
+  selected = m;
+  if (m){ const i = recent.indexOf(m); if (i >= 0) recent.splice(i, 1); recent.unshift(m); recent.length = Math.min(recent.length, 30); }
+  if (selBox){ scene.remove(selBox); selBox.geometry.dispose(); selBox = null; }
+  const locked = !!(m && m.userData.locked);
+  if (m){ selBox = new THREE.BoxHelper(m, locked ? 0x8b95a5 : 0xffd23f); scene.add(selBox); }
+  if (m && !locked) tc.attach(m); else tc.detach();   // locked objects get no gizmo at all
+  refreshList(); refreshInspector(true);
+}
+function refreshList(){
+  const ul = $('#list'); ul.innerHTML = '';
+  $('#stObj').textContent = world.children.length + (world.children.length === 1 ? ' object' : ' objects');
+  world.children.forEach(m => {
+    const li = document.createElement('li');
+    const ic = document.createElement('i'); ic.className = 'ico ' + m.userData.kind; ic.style.color = '#' + m.material.color.getHexString();   // layer thumbnail = shape in its color
+    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = m.name;
+    const tag = document.createElement('span'); tag.className = 'tag';
+    const pr = m.userData.props;
+    tag.textContent = [TAGS[m.userData.behavior], pr.climbable ? 'climb' : '', pr.visibleInGame ? '' : 'hidden', m.userData.hole ? 'hole' : '',
+      (m.userData.model && modelData[m.userData.model] && modelData[m.userData.model].grp) ? 'group' : '', m.userData.base ? 'base' : '', m.userData.locked ? 'locked' : ''].filter(Boolean).join(' · ');
+    li.append(ic, nm, tag);
+    if (m === selected || multi.includes(m)) li.className = 'sel';
+    li.onclick = e => (e.ctrlKey || e.shiftKey || e.metaKey) ? toggleSelect(m) : select(m);
+    ul.appendChild(li);
+  });
+  // rule target lists show object names, so keep them current (unless someone is editing a rule right now)
+  if (selected && $('#actBody').classList.contains('open') && !$('#actBody').contains(document.activeElement)) renderActions();
+}
+function refreshInspector(force){
+  const m = selected, many = multi.length > 1;
+  $('#insp').style.display = m ? '' : 'none';
+  $('#noSel').style.display = m ? 'none' : '';
+  $('#insp2').style.display = m ? '' : 'none'; $('#noSel2').style.display = m ? 'none' : '';
+  $('#noSel').textContent = many ? `${multi.length} objects selected. Press Group to combine them; any Hole objects cut out of the solids. Ctrl/Shift+click adds or removes objects.`
+                                 : 'Select an object to edit it, or add a shape from the left.';
+  $('#dup').disabled = !m; $('#copy').disabled = !m;
+  $('#del').disabled = many ? !multi.some(o => !o.userData.locked) : (!m || !!m.userData.locked);
+  $('#grp').disabled = !many;
+  const rec = m && m.userData.model && modelData[m.userData.model];
+  $('#ungrp').disabled = !(rec && rec.grp);
+  if (!m) return;
+  const locked = !!m.userData.locked;
+  $('#hole').checked = !!m.userData.hole; $('#hole').disabled = locked;
+  const set = (id,v) => { const el = $('#'+id); if (force || document.activeElement !== el) el.value = v; };
+  set('name', m.name);
+  $('#lock').checked = locked;
+  XFORM_IDS.forEach(id => $('#'+id).disabled = locked);
+  set('px', rd(m.position.x)); set('py', rd(m.position.y)); set('pz', rd(m.position.z));
+  set('rx', rd(deg(m.rotation.x))); set('ry', rd(deg(m.rotation.y))); set('rz', rd(deg(m.rotation.z)));
+  set('sx', rd(m.scale.x)); set('sy', rd(m.scale.y)); set('sz', rd(m.scale.z));
+  set('color', '#'+m.material.color.getHexString()); set('beh', m.userData.behavior);
+  const t = m.userData.tex, th = $('#texThumb');
+  if (t && texData[t]){ if (th.dataset.id !== t){ th.src = texData[t]; th.dataset.id = t; } th.style.display = ''; }
+  else { th.style.display = 'none'; th.dataset.id = ''; }
+  set('tx', m.userData.repeat[0]); set('ty', m.userData.repeat[1]);
+  $('#tx').disabled = $('#ty').disabled = $('#texClear').disabled = !t;
+  const pv = prevObj();
+  $('#colorRecent').disabled = !pv;
+  $('#recentSw').style.background = pv ? '#' + pv.material.color.getHexString() : '#555';
+  $('#colorRecent').title = pv ? `Copy the color of "${pv.name}", the object you worked with just before this one` : 'Select another object first';
+  if (actFor !== m) renderActions();
+  if (scrFor !== m) loadScript();
+  refreshProps(force);
+}
+function changed(){ if (selBox) selBox.update(); touch(); }
+
+$('#name').oninput = e => { if (selected){ selected.name = e.target.value; refreshList(); touch(); } };
+['px','py','pz'].forEach((id,i) => $('#'+id).oninput = e => {
+  const v = parseFloat(e.target.value); if (!selected || selected.userData.locked || isNaN(v)) return;
+  selected.position.setComponent(i, v); limit(selected); changed(); });
+['rx','ry','rz'].forEach((id,i) => $('#'+id).oninput = e => {
+  const v = parseFloat(e.target.value); if (!selected || selected.userData.locked || isNaN(v)) return;
+  selected.rotation['xyz'[i]] = rad(v); changed(); });
+['sx','sy','sz'].forEach((id,i) => $('#'+id).oninput = e => {
+  const v = parseFloat(e.target.value); if (!selected || selected.userData.locked || isNaN(v) || Math.abs(v) < LIM.sMin) return;
+  selected.scale.setComponent(i, v); limit(selected); changed(); });
+$('#color').oninput = e => { if (selected){ selected.material.color.set(e.target.value); look(selected); touch(); } };
+$('#beh').onchange = e => { if (selected){ selected.userData.behavior = e.target.value; look(selected); refreshList(); refreshProps(); touch(); } };
+$('#lock').onchange = () => toggleLock();
+
+$('#texUp').onclick = () => { if (selected) $('#texFile').click(); };
+$('#texFile').onchange = e => {
+  const f = e.target.files[0]; e.target.value = '';
+  const m = selected; if (!f || !m) return;
+  readImage(f).then(url => {
+    const id = Object.keys(texData).find(k => texData[k] === url) || ('t' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5));
+    const done = () => {
+      if (m.parent !== world) return;
+      m.userData.tex = id; m.userData.repeat = [1,1];
+      m.material.color.set('#ffffff');            // so the image shows in its own colors
+      applyTex(m); look(m); refreshInspector(); touch();
+    };
+    if (imgCache[id]) done(); else registerTex(id, url, done);
+  }).catch(() => alert('Could not read that image.'));
+};
+$('#texClear').onclick = () => {
+  if (!selected || !selected.userData.tex) return;
+  selected.userData.tex = null; applyTex(selected); refreshInspector(); touch();
+};
+['tx','ty'].forEach((id,i) => $('#'+id).oninput = e => {
+  const v = parseFloat(e.target.value); if (!selected || isNaN(v) || v < .05) return;
+  selected.userData.repeat[i] = v;
+  if (selected.material.map) selected.material.map.repeat.set(selected.userData.repeat[0], selected.userData.repeat[1]);
+  touch();
+});
+
+function toggleLock(){
+  if (!selected) return;
+  selected.userData.locked = !selected.userData.locked;
+  select(selected); touch();
+}
+
+/* ---------- actions: per-object "when -> do" rules ---------- */
+const WHEN = [['key','Player presses a key'], ['touch','Player touches this'], ['click','Player clicks this (up close)'],
+  ['start','Game starts'], ['timer','After a delay'], ['every','Every few seconds']];
+const DO = [['move','Move an object'], ['rotate','Rotate an object'], ['show','Show an object'], ['hide','Hide an object'],
+  ['toggleVis','Show / hide an object'], ['stop','Stop an object moving'], ['color','Change an object\'s color'], ['teleport','Teleport the player'],
+  ['launch','Launch the player upward'], ['respawn','Respawn the player'], ['message','Show a message'], ['win','Finish the game']];
+const TARGETED = ['move','rotate','show','hide','toggleVis','stop','color','teleport'];
+const newRule = () => ({on:'key', key:'KeyE', secs:2, once:false, do:'move', mode:'amount', d:4, target:'self', x:0, y:3, z:0, t:1, toggle:true, color:'#ff5d5d', msg:'Hello!', vy:14});
+const KEYNAMES = {ArrowUp:'↑', ArrowDown:'↓', ArrowLeft:'←', ArrowRight:'→', ShiftLeft:'Shift', ShiftRight:'Shift', ControlLeft:'Ctrl', ControlRight:'Ctrl',
+  Space:'Space', Enter:'Enter', Tab:'Tab', Backspace:'Backspace'};
+const keyName = c => !c ? 'Click, then press a key' : (KEYNAMES[c] || c.replace(/^(Key|Digit|Numpad)/, ''));
+let actFor = null, capturing = null;
+const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+function selectEl(opts, val, onchange){
+  const s = document.createElement('select');
+  if (!opts.some(o => o[0] === val)) opts = opts.concat([[val, '(missing object)']]);
+  opts.forEach(([v, l]) => { const o = document.createElement('option'); o.value = v; o.textContent = l; s.appendChild(o); });
+  s.value = val; s.onchange = () => onchange(s.value); return s;
+}
+function numEl(val, step, onchange, min){
+  const i = document.createElement('input'); i.type = 'number'; i.step = step; if (min != null) i.min = min; i.value = val;
+  i.oninput = () => { const v = parseFloat(i.value); if (!isNaN(v)) onchange(v); }; return i;
+}
+function xyzEl(r, step){
+  const g = mk('div', 'row3'); ['x','y','z'].forEach(k => g.appendChild(numEl(r[k], step, v => { r[k] = v; touch(); }))); return g;
+}
+function checkEl(label, val, onchange){
+  const l = mk('label', 'chk'), c = document.createElement('input'); c.type = 'checkbox'; c.checked = !!val;
+  c.onchange = () => onchange(c.checked); l.append(c, document.createTextNode(label)); return l;
+}
+function targetOptions(m, teleport){
+  const o = teleport ? [['', 'Coordinates (x, y, z)'], ['self', 'This object']] : [['self', 'This object']];
+  world.children.forEach(x => { if (x !== m && !x.userData.hole) o.push([x.userData.uid, x.name]); });
+  return o;
+}
+function setModeDefaults(r, mode){          // the numbers mean different things per mode, so reset them sensibly
+  const mv = r.do === 'move';
+  if (mode === 'amount') Object.assign(r, mv ? {x:0, y:3, z:0} : {x:0, y:90, z:0}, {t:1});
+  else Object.assign(r, mv ? {x:0, y:2, z:0} : {x:0, y:90, z:0}, {t:3, d:mv ? 4 : 90});
+}
+function ruleCard(m, r, i){
+  const c = mk('div', 'rule'), head = mk('div', 'rhead');
+  head.appendChild(mk('b', null, 'Rule ' + (i + 1)));
+  const del = mk('button', 'rdel', '✕'); del.title = 'Remove this rule';
+  del.onclick = () => { m.userData.actions.splice(i, 1); renderActions(); touch(); };
+  head.appendChild(del); c.appendChild(head);
+  const row = (label, ...els) => { const f = mk('div', 'rf'); if (label) f.appendChild(mk('span', null, label)); els.forEach(e => f.appendChild(e)); c.appendChild(f); };
+  row('When', selectEl(WHEN, r.on, v => {
+    r.on = v;
+    if (v !== 'key' && r.mode === 'hold'){ r.mode = 'amount'; setModeDefaults(r, 'amount'); }
+    renderActions(); touch();
+  }));
+  if (r.on === 'key'){ const b = mk('button', 'keybtn', keyName(r.key)); b.onclick = () => startCapture(r, b); row('Key', b); }
+  if (r.on === 'timer' || r.on === 'every') row(r.on === 'timer' ? 'Seconds after the game starts' : 'Every (seconds)', numEl(r.secs, .5, v => { r.secs = Math.max(.1, v); touch(); }, .1));
+  row('Do', selectEl(DO, r.do, v => {
+    r.do = v;
+    if (v === 'move' || v === 'rotate'){ r.mode = 'amount'; setModeDefaults(r, 'amount'); }
+    if (v === 'teleport'){ Object.assign(r, {x:0, y:2, z:0}); if (r.target === 'self') r.target = ''; }
+    else if (r.target === '') r.target = 'self';
+    renderActions(); touch();
+  }));
+  if (TARGETED.includes(r.do)) row(r.do === 'teleport' ? 'Go to' : 'Which object', selectEl(targetOptions(m, r.do === 'teleport'), r.target, v => { r.target = v; renderActions(); touch(); }));
+  if (r.do === 'move' || r.do === 'rotate'){
+    const mv = r.do === 'move', unit = mv ? 'units' : 'degrees', amt = mv ? 'distance' : 'angle';
+    const modes = [['amount', 'Once, by an amount']];
+    if (r.on === 'key') modes.push(['hold', 'While the key is held down']);
+    modes.push(['time', 'Keep going for some seconds'], ['limit', 'Keep going until a set ' + amt + ' is covered'],
+      ['forever', 'Keep going until stopped'], ['pingpong', 'Back and forth forever']);
+    const mode = modes.some(o => o[0] === r.mode) ? r.mode : 'amount';
+    row('How', selectEl(modes, mode, v => { r.mode = v; setModeDefaults(r, v); renderActions(); touch(); }));
+    if (mode === 'amount'){
+      row(mv ? 'Move by (x, y, z)' : 'Rotate by degrees (x, y, z)', xyzEl(r, mv ? .5 : 15));
+      row('Takes (seconds)', numEl(r.t, .25, v => { r.t = Math.max(.05, v); touch(); }, .05));
+      row('', checkEl('Go back next time (toggle)', r.toggle, v => { r.toggle = v; touch(); }));
+    } else {
+      row(mv ? 'Speed per second (x, y, z)' : 'Degrees per second (x, y, z)', xyzEl(r, mv ? .5 : 15));
+      if (mode === 'time') row('For (seconds)', numEl(r.t, .5, v => { r.t = Math.max(.05, v); touch(); }, .05));
+      if (mode === 'limit') row('Until it has ' + (mv ? 'moved' : 'turned') + ' (' + unit + ')', numEl(r.d, mv ? .5 : 15, v => { r.d = Math.max(.01, v); touch(); }, .01));
+      if (mode === 'pingpong') row('Range each way (' + unit + ')', numEl(r.d, mv ? .5 : 15, v => { r.d = Math.max(.01, v); touch(); }, .01));
+      if (mode === 'hold') c.appendChild(mk('div', 'rnote', 'Moves while the key is down and stops when you let go.'));
+      else row('', checkEl('Press again to stop', r.toggle, v => { r.toggle = v; touch(); }));
+      if (mode === 'forever') c.appendChild(mk('div', 'rnote', 'Use a "Stop an object moving" rule to end it.'));
+    }
+  }
+  if (r.do === 'teleport' && r.target === '') row('Coordinates', xyzEl(r, .5));
+  if (r.do === 'color'){ const ci = document.createElement('input'); ci.type = 'color'; ci.value = r.color; ci.oninput = () => { r.color = ci.value; touch(); }; row('Color', ci); }
+  if (r.do === 'launch') row('Upward speed', numEl(r.vy, 1, v => { r.vy = v; touch(); }));
+  if (r.do === 'message'){ const t = document.createElement('input'); t.value = r.msg; t.maxLength = 60; t.oninput = () => { r.msg = t.value; touch(); }; row('Text', t); }
+  row('', checkEl('Only once', r.once, v => { r.once = v; touch(); }));
+  return c;
+}
+function renderActions(){
+  actFor = selected;
+  const list = $('#actList'); list.textContent = '';
+  const badge = $('#actBadge'), m = selected;
+  if (!m){ badge.textContent = ''; return; }
+  const rules = m.userData.actions;
+  badge.textContent = rules.length ? rules.length + (rules.length === 1 ? ' rule' : ' rules') : 'none';
+  badge.classList.toggle('on', rules.length > 0);
+  $('#actHelp').style.display = rules.length ? 'none' : '';
+  rules.forEach((r, i) => list.appendChild(ruleCard(m, r, i)));
+}
+$('#actHead').onclick = () => {
+  const o = $('#actBody').classList.toggle('open'); $('#actHead').classList.toggle('open', o);
+  if (o){ renderActions(); $('#actHead').scrollIntoView({block:'start', behavior:'smooth'}); }
+};
+$('#actAdd').onclick = () => {
+  if (!selected) return;
+  selected.userData.actions.push(newRule()); renderActions(); touch();
+  const cards = $('#actList').children; if (cards.length) cards[cards.length - 1].scrollIntoView({block:'nearest', behavior:'smooth'});
+};
+function cancelCapture(){ if (capturing){ capturing.btn.classList.remove('on'); capturing.btn.textContent = keyName(capturing.r.key); capturing = null; } }
+function startCapture(r, btn){ cancelCapture(); capturing = {r, btn}; btn.textContent = 'Press a key…'; btn.classList.add('on'); }
+addEventListener('keydown', e => {                   // capture phase: runs before the editor's own shortcuts
+  if (!capturing) return;
+  e.preventDefault(); e.stopPropagation();
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  const c = capturing;
+  if (e.code === 'Escape'){ cancelCapture(); return; }
+  c.r.key = e.code; cancelCapture(); touch();
+}, true);
+document.addEventListener('pointerdown', e => { if (capturing && e.target !== capturing.btn) cancelCapture(); });
+
+/* recent color */
+$('#colorRecent').onclick = () => {
+  const o = prevObj(); if (!selected || !o) return;
+  selected.material.color.copy(o.material.color);
+  look(selected); refreshInspector(true); touch();
+};
+
+/* properties dropdown */
+const propRows = [];
+(function buildProps(){
+  const list = $('#propsList');
+  PROPS.forEach(def => {
+    const row = document.createElement('div'); row.className = 'prop';
+    const pl = document.createElement('div'); pl.className = 'pl';
+    pl.innerHTML = '<b></b><small></small>'; pl.firstChild.textContent = def.label; pl.lastChild.textContent = def.hint;
+    if (!def.hint) pl.lastChild.style.display = 'none';
+    const pc = document.createElement('div'); pc.className = 'pc';
+    let el, out = null;
+    if (def.type === 'bool'){
+      el = document.createElement('input'); el.type = 'checkbox';
+      el.onchange = () => setProp(def.key, el.checked);
+    } else {
+      el = document.createElement('input'); el.type = def.type === 'range' ? 'range' : 'number';
+      el.min = def.min; el.max = def.max; el.step = def.step;
+      if (def.type === 'range'){ out = document.createElement('span'); out.className = 'out'; }
+      el.oninput = () => { const v = parseFloat(el.value); if (!isNaN(v)) setProp(def.key, clamp(v, def.min, def.max)); };
+    }
+    const rst = document.createElement('button'); rst.className = 'rst'; rst.textContent = 'reset'; rst.title = 'Back to default';
+    rst.onclick = () => setProp(def.key, def.def, true);
+    if (out) pc.append(el, out); else pc.append(el);
+    pc.append(rst);
+    row.append(pl, pc); list.appendChild(row);
+    Object.assign(def, {row, el, out, hintEl:pl.lastChild, text:(def.label + ' ' + def.hint + ' ' + def.kw).toLowerCase()});
+    propRows.push(def);
+  });
+})();
+const sameVal = (a, b) => typeof a === 'number' ? Math.abs(a - b) < 1e-6 : a === b;
+function setProp(key, val, refreshControls){
+  if (!selected) return;
+  const p = selected.userData.props;
+  p[key] = val;
+  if (key === 'opacity' && val < 1) p.transparent = true;     // opacity only means something when transparent
+  if (key === 'transparent' && val && p.opacity >= 1) p.opacity = .5;   // so ticking the box visibly does something
+  look(selected); refreshList(); refreshProps(!!refreshControls || key === 'transparent'); touch();   // don't overwrite a number the user is mid-typing
+}
+function refreshProps(force){
+  const m = selected; if (!m) return;
+  const p = m.userData.props; let n = 0;
+  propRows.forEach(d => {
+    const v = p[d.key];
+    if (d.type === 'bool') d.el.checked = v;
+    else if (force || document.activeElement !== d.el) d.el.value = v;
+    if (d.out) d.out.textContent = (+v).toFixed(2);
+    const ch = !sameVal(v, d.def);
+    d.row.classList.toggle('changed', ch);
+    if (ch) n++;
+    if (d.key === 'bounce'){                 // only meaningful on Bounce objects
+      const on = m.userData.behavior === 'bounce';
+      d.row.style.opacity = on ? 1 : .5;
+      d.hintEl.textContent = on ? d.hint : 'Set Behavior to Bounce for this to take effect';
+    }
+  });
+  const bd = $('#propsBadge'); bd.textContent = n ? n + ' changed' : ''; bd.classList.toggle('on', n > 0);
+}
+function filterProps(){
+  const words = $('#propSearch').value.toLowerCase().split(/\s+/).filter(Boolean);
+  let shown = 0;
+  propRows.forEach(d => {
+    const ok = words.every(w => d.text.includes(w));
+    d.row.style.display = ok ? '' : 'none'; if (ok) shown++;
+  });
+  $('#propEmpty').style.display = shown ? 'none' : 'block';
+}
+$('#propSearch').oninput = filterProps;
+$('#propsHead').onclick = () => {
+  const open = !$('#propsBody').classList.contains('open');
+  $('#propsBody').classList.toggle('open', open); $('#propsHead').classList.toggle('open', open);
+  if (open) $('#propSearch').focus();
+};
+
+/* tool buttons + snapping */
+let altDown = false, shiftDown = false;
+const snapOn = () => $('#snap').checked;
+function setMode(m){
+  tc.setMode(m);
+  document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+}
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+function applySnap(){
+  const s = snapOn() && !altDown;           // holding Alt = temporary free movement
+  const fine = s && shiftDown;              // holding Shift = finer snap steps
+  tc.setTranslationSnap(s ? (fine ? .1 : .5) : null);
+  tc.setRotationSnap(s ? rad(fine ? 5 : 15) : null);
+  tc.setScaleSnap(s ? (fine ? .05 : .25) : null);
+  const st = snapOn();
+  ['px','py','pz'].forEach(id => $('#'+id).step = st ? .5 : .1);
+  ['rx','ry','rz'].forEach(id => $('#'+id).step = st ? 15 : 1);
+  ['sx','sy','sz'].forEach(id => $('#'+id).step = st ? .25 : .05);
+}
+$('#snap').onchange = applySnap;
+$('#local').onchange = e => tc.setSpace(e.target.checked ? 'local' : 'world');
+
+function removeMesh(m){
+  world.remove(m); m.geometry.dispose(); if (m.material.map) m.material.map.dispose(); m.material.dispose();
+}
+function deleteSel(){
+  const list = multi.length ? multi.filter(o => !o.userData.locked) : (selected && !selected.userData.locked ? [selected] : []);
+  if (!list.length) return;
+  select(null);
+  list.forEach(removeMesh);
+  refreshList(); touch();
+}
+
+/* group: merge the selected objects into one mesh; Hole objects are subtracted from the solids */
+function groupSelected(){
+  const items = multi.filter(m => !m.userData.locked && m.userData.behavior !== 'spawn');
+  const holes = items.filter(m => m.userData.hole), solids = items.filter(m => !m.userData.hole);
+  if (items.length < 2){ flash('Select two or more unlocked objects to group'); return; }
+  if (!solids.length){ flash('A group needs at least one solid object'); return; }
+  try {
+    flash('Grouping…');
+    const g = csgCombine(solids, holes);
+    if (!g){ alert('Nothing is left after cutting out the holes.'); return; }
+    const rec = bakeModel([{g, mat:null}], 'Group');
+    const children = items.map(ser);
+    rec.grp = {center:rec.center, span:rec.span, children};
+    const id = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    modelData[id] = rec;
+    const first = ser(solids[0]), s = rec.span;
+    select(null);
+    items.forEach(removeMesh);
+    const m = make({kind:'model', model:id, name:'Group', pos:rec.center.map(rd), rot:[0,0,0], scale:[s,s,s],
+      color:first.color, behavior:first.behavior, props:first.props, tex:first.tex, repeat:first.repeat});
+    select(m); touch(); flash(holes.length ? 'Grouped, holes cut out' : 'Grouped');
+  } catch(err){
+    console.error(err); alert('Could not group those objects.\n' + (err && err.message ? err.message : err));
+  }
+}
+function ungroupSel(){
+  const m = selected, rec = m && m.userData.model && modelData[m.userData.model];
+  if (!rec || !rec.grp) return;
+  m.updateMatrixWorld(true);
+  const G0 = new THREE.Matrix4().compose(new THREE.Vector3(...rec.grp.center), new THREE.Quaternion(), new THREE.Vector3().setScalar(rec.grp.span));
+  const D = m.matrixWorld.clone().multiply(G0.invert());      // how the group has moved since it was made
+  select(null); removeMesh(m);
+  const made = [];
+  rec.grp.children.forEach(cd => {
+    const mat = new THREE.Matrix4().compose(new THREE.Vector3(...cd.pos), new THREE.Quaternion().setFromEuler(new THREE.Euler(...cd.rot)), new THREE.Vector3(...cd.scale));
+    mat.premultiply(D);
+    const p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
+    mat.decompose(p, q, s);
+    const e = new THREE.Euler().setFromQuaternion(q);
+    const d = JSON.parse(JSON.stringify(cd));
+    d.pos = p.toArray(); d.rot = [e.x, e.y, e.z]; d.scale = s.toArray();
+    const o = make(d); if (o){ limit(o); made.push(o); }
+  });
+  setMulti(made); touch(); flash('Ungrouped');
+}
+$('#grp').onclick = groupSelected;
+$('#ungrp').onclick = ungroupSel;
+$('#hole').onchange = e => { if (selected && !selected.userData.locked){ selected.userData.hole = e.target.checked; look(selected); refreshList(); touch(); } };
+/* copy / paste / duplicate, with "repeat my last move":
+   copy something, move the pasted copy where you want it, paste again and the next copy lands
+   one more step in the same direction (same for rotation and scale). Ctrl+D does the same thing. */
+let clip = null, chain = null;
+const DEFAULT_STEP = {p:[1,0,1], r:[0,0,0], s:[1,1,1]};
+const hintHTML = $('#hint').innerHTML;
+function flash(msg){
+  const el = $('#hint'); el.textContent = msg;
+  clearTimeout(flash.t); flash.t = setTimeout(() => { el.innerHTML = hintHTML; }, 1800);
+}
+const tfOf = d => ({p:d.pos.slice(), r:d.rot.slice(), s:d.scale.slice()});
+function spawnCopy(src, step, viaClip){
+  const d = JSON.parse(JSON.stringify(src));
+  delete d.name; delete d.uid; d.locked = false; d.base = false;
+  for (let i = 0; i < 3; i++){ d.pos[i] += step.p[i]; d.rot[i] += step.r[i]; d.scale[i] *= step.s[i]; }
+  const m = make(d); limit(m);
+  chain = {last:m, from:tfOf(src), viaClip};
+  select(m); touch();
+}
+function repeatStep(){                         // continue the pattern from the last copy
+  const L = chain.last, F = chain.from;
+  const step = {
+    p:[L.position.x - F.p[0], L.position.y - F.p[1], L.position.z - F.p[2]],
+    r:[L.rotation.x - F.r[0], L.rotation.y - F.r[1], L.rotation.z - F.r[2]],
+    s:[L.scale.x / F.s[0], L.scale.y / F.s[1], L.scale.z / F.s[2]]
+  };
+  const still = Math.hypot(...step.p) < 1e-3 && Math.hypot(...step.r) < 1e-3 && step.s.every(v => Math.abs(v - 1) < 1e-3);
+  spawnCopy(ser(L), still ? DEFAULT_STEP : step, chain.viaClip);
+  flash(still ? 'Pasted' : 'Pasted, repeating your last move');
+}
+const chainAlive = () => chain && chain.last.parent === world;
+function syncClip(){ $('#paste').disabled = !clip; }
+function copySel(){
+  if (!selected) return;
+  clip = ser(selected); chain = null; syncClip(); flash('Copied');
+}
+function paste(){
+  if (!clip) return;
+  if (chainAlive() && chain.viaClip) repeatStep(); else { spawnCopy(clip, DEFAULT_STEP, true); flash('Pasted'); }
+}
+function dupSel(){
+  if (!selected) return;
+  if (chainAlive() && chain.last === selected) repeatStep(); else { spawnCopy(ser(selected), DEFAULT_STEP, false); flash('Duplicated'); }
+}
+$('#copy').onclick = copySel;
+$('#paste').onclick = paste;
+$('#del').onclick = deleteSel;
+$('#dup').onclick = dupSel;
+
+/* nudge with the arrow keys, relative to the camera view */
+const _f = new THREE.Vector3(), _r = new THREE.Vector3(), _d = new THREE.Vector3();
+function nudge(e){
+  const m = selected; if (!m || m.userData.locked) return;
+  e.preventDefault();
+  const step = snapOn() ? (e.shiftKey ? .1 : .5) : (e.shiftKey ? .02 : .1);   // Shift = finer
+  editCam.getWorldDirection(_f); _f.y = 0;
+  if (Math.abs(_f.x) > Math.abs(_f.z)) _f.set(Math.sign(_f.x), 0, 0); else _f.set(0, 0, Math.sign(_f.z) || -1);
+  _r.set(-_f.z, 0, _f.x);
+  switch (e.code){
+    case 'ArrowUp':    _d.copy(_f); break;
+    case 'ArrowDown':  _d.copy(_f).negate(); break;
+    case 'ArrowRight': _d.copy(_r); break;
+    case 'ArrowLeft':  _d.copy(_r).negate(); break;
+    case 'PageUp':     _d.set(0, 1, 0); break;
+    default:           _d.set(0, -1, 0);
+  }
+  m.position.addScaledVector(_d, step);
+  m.position.set(rd(m.position.x), rd(m.position.y), rd(m.position.z));
+  limit(m); refreshInspector(); changed();
+}
+
+/* picking: a click selects, a drag never does */
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let down = null;
+renderer.domElement.addEventListener('pointerdown', dropFocus, true);
+renderer.domElement.addEventListener('pointerdown', e => { down = {x:e.clientX, y:e.clientY, gizmo:!!tc.axis, btn:e.button}; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (mode !== 'edit' || !down) return;
+  const d = down; down = null;
+  if (d.gizmo || d.btn !== 0 || Math.hypot(e.clientX-d.x, e.clientY-d.y) > 4) return;
+  const r = renderer.domElement.getBoundingClientRect();
+  ndc.set(((e.clientX-r.left)/r.width)*2-1, -((e.clientY-r.top)/r.height)*2+1);
+  ray.setFromCamera(ndc, editCam);
+  // the baseplate is skipped: click through it to empty space, or pick it from the Scene list
+  const hit = ray.intersectObjects(world.children.filter(o => !o.userData.base), false)[0];
+  if (e.ctrlKey || e.shiftKey || e.metaKey){ if (hit) toggleSelect(hit.object); return; }   // add to / remove from the selection
+  select(hit ? hit.object : null);
+});
+
+/* where a dragged shape would land: on top of / beside whatever is under the cursor, else on the ground */
+const _dp = new THREE.Vector3(), _dn = new THREE.Vector3(), GROUND = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+function dropPoint(x, y){
+  const r = renderer.domElement.getBoundingClientRect();
+  editCam.updateMatrixWorld();
+  ndc.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, editCam);
+  const hit = ray.intersectObjects(world.children, false)[0];
+  let flat = true;                                          // landing on a top face or the ground
+  if (hit && hit.face){ _dn.copy(hit.face.normal).transformDirection(hit.object.matrixWorld); _dp.copy(hit.point).addScaledVector(_dn, .5); flat = _dn.y > .7; }
+  else if (!ray.ray.intersectPlane(GROUND, _dp)) return null;
+  else _dp.y = .5;
+  const sn = snapOn() && !altDown, q = v => sn ? Math.round(v * 2) / 2 : rd(v);   // follows the Snap checkbox; hold Alt for free placement
+  return [clamp(q(_dp.x), -LIM.xz, LIM.xz), clamp(flat ? rd(_dp.y) : q(_dp.y), .5, LIM.yMax), clamp(q(_dp.z), -LIM.xz, LIM.xz)];
+}
+
+/* ---------- history (undo / redo) + autosave ---------- */
+const KEY = 'blockyard-scene-v2';
+const hist = {stack:[], i:-1};
+let recT = null, saveT = null;
+function selIndex(){ return selected ? world.children.indexOf(selected) : -1; }
+function flush(){
+  clearTimeout(recT); recT = null;
+  if (tc.dragging){ recT = setTimeout(flush, 300); return; }   // record once the drag is finished
+  const json = JSON.stringify(serialize());
+  if (proj && proj.savedJson !== null){                    // unsaved (*) = the scene differs from what was last saved
+    const d = json !== proj.savedJson || !!proj.renamed;
+    if (d !== proj.dirty){ proj.dirty = d; renderTabs(); }
+  }
+  if (hist.stack[hist.i] && hist.stack[hist.i].json === json) return;
+  hist.stack.length = hist.i + 1;
+  hist.stack.push({json, sel:selIndex()});
+  if (hist.stack.length > 100) hist.stack.shift();
+  hist.i = hist.stack.length - 1;
+  syncHistoryButtons();
+}
+function payload(){                         // full project: objects + only the images and models they use
+  const objects = serialize(), textures = {}, models = {};
+  const add = o => {                         // groups also carry the objects they were made from
+    if (o.tex && texData[o.tex]) textures[o.tex] = texData[o.tex];
+    if (o.model && modelData[o.model] && !models[o.model]){
+      models[o.model] = modelToJSON(o.model);
+      const g = modelData[o.model].grp; if (g) g.children.forEach(add);
+    }
+  };
+  objects.forEach(add);
+  return {version:3, textures, models, objects};
+}
+function storeSoon(){ clearTimeout(saveT); saveT = setTimeout(flush, 350); }   // no autosave: edits just re-check the unsaved (*) state
+function touch(){            // call after any edit
+  clearTimeout(recT); recT = setTimeout(flush, 300);
+  storeSoon();
+}
+function syncHistoryButtons(){
+  $('#undo').disabled = hist.i <= 0;
+  $('#redo').disabled = hist.i >= hist.stack.length - 1;
+}
+function restore(selIdx){
+  loadScene(JSON.parse(hist.stack[hist.i].json));
+  const m = world.children[selIdx]; if (m) select(m);
+  syncHistoryButtons(); storeSoon();
+}
+function undo(){ flush(); if (hist.i <= 0) return; const from = hist.i--; restore(hist.stack[from].sel); }
+function redo(){ flush(); if (hist.i >= hist.stack.length - 1) return; hist.i++; restore(hist.stack[hist.i].sel); }
+$('#undo').onclick = undo;
+$('#redo').onclick = redo;
+
+/* import models: button or drag-and-drop */
+async function importFiles(files){
+  for (const f of files) if (MODEL_EXT.includes(extOf(f))) await importModel(f);
+}
+$('#impBtn').onclick = () => $('#modelFile').click();
+$('#modelFile').onchange = e => { const fs = [...e.target.files]; e.target.value = ''; importFiles(fs); };
+addEventListener('dragover', e => {
+  if (mode === 'edit' && e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault();
+});
+addEventListener('drop', e => {
+  if (mode !== 'edit' || !e.dataTransfer) return;
+  const fs = [...e.dataTransfer.files].filter(f => MODEL_EXT.includes(extOf(f)));
+  if (!fs.length) return;
+  e.preventDefault(); importFiles(fs);
+});
+
+/* save / load */
+$('#new').onclick = () => { if (confirm('Replace the current scene with a fresh starter scene?')){ loadScene(starter()); touch(); } };
+$('#save').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(payload())], {type:'application/json'}));
+  a.download = 'my-project.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$('#load').onclick = () => $('#file').click();
+$('#file').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  f.text().then(t => { try { const a = JSON.parse(t); if (Array.isArray(a) || (a && Array.isArray(a.objects))){ loadData(a); touch(); } } catch(err){ alert('Could not read that file.'); } });
+  e.target.value = '';
+};
+
+/* ---------- play mode ---------- */
+let mode = 'edit', locked = false;
+const playCam = new THREE.PerspectiveCamera(75, 1, 0.05, 600);
+playCam.rotation.order = 'YXZ';
+const P = {pos:new THREE.Vector3(), vel:new THREE.Vector3(), yaw:0, pitch:0, grounded:false, ground:null};
+const keys = {};
+const R = .35, H = 1.8, EYE = 1.62, CY = [R, H/2, H-R];
+let snapshot = new Map(), solids = [], triggers = [], climbers = [], spinners = [], prevSel = null;
+let coins = 0, totalCoins = 0, elapsed = 0, won = false;
+const _v = new THREE.Vector3(), _c = new THREE.Vector3(), _n = new THREE.Vector3(), _iq = new THREE.Quaternion();
+const UP = new THREE.Vector3(0,1,0);
+
+/* push a sphere (centre c, radius r) out of mesh m; returns penetration depth, normal in `out` */
+function pushOut(c, r, m, out){
+  const k = m.userData.kind, s = m.scale, ax = Math.abs(s.x), ay = Math.abs(s.y), az = Math.abs(s.z);
+  if (k === 'sphere'){
+    const rad = .5 * (ax + ay + az) / 3;
+    _v.copy(c).sub(m.position);
+    const d = _v.length();
+    if (d >= rad + r) return 0;
+    if (d < 1e-6) out.set(0,1,0); else out.copy(_v).divideScalar(d);
+    return rad + r - d;
+  }
+  _iq.copy(m.quaternion).invert();
+  _v.copy(c).sub(m.position).applyQuaternion(_iq);
+  const rx = _v.x, ry = _v.y, rz = _v.z;
+  let dx, dy, dz, pen;
+  if (k === 'model') return pushOutModel(c, r, m, out);
+  if (k === 'cube'){
+    const hx = ax/2, hy = ay/2, hz = az/2;
+    dx = rx - clamp(rx,-hx,hx); dy = ry - clamp(ry,-hy,hy); dz = rz - clamp(rz,-hz,hz);
+    const d2 = dx*dx + dy*dy + dz*dz;
+    if (d2 > r*r) return 0;
+    if (d2 > 1e-10){ const d = Math.sqrt(d2); out.set(dx/d, dy/d, dz/d); pen = r - d; }
+    else {
+      const px = hx-Math.abs(rx), py = hy-Math.abs(ry), pz = hz-Math.abs(rz);
+      if (px <= py && px <= pz){ out.set(Math.sign(rx)||1,0,0); pen = px + r; }
+      else if (py <= pz){ out.set(0,Math.sign(ry)||1,0); pen = py + r; }
+      else { out.set(0,0,Math.sign(rz)||1); pen = pz + r; }
+    }
+  } else { // cylinder + cone (cone radius shrinks toward the tip)
+    const hy = ay/2;
+    const f = k === 'cone' ? clamp(.5 - ry/ay, .03, 1) : 1;
+    const rx2 = .5*ax*f, rz2 = .5*az*f;
+    const rho = Math.hypot(rx/rx2, rz/rz2);
+    const qx = rho > 1 ? rx/rho : rx, qz = rho > 1 ? rz/rho : rz, qy = clamp(ry,-hy,hy);
+    dx = rx-qx; dy = ry-qy; dz = rz-qz;
+    const d2 = dx*dx + dy*dy + dz*dz;
+    if (d2 > r*r) return 0;
+    if (d2 > 1e-10){ const d = Math.sqrt(d2); out.set(dx/d, dy/d, dz/d); pen = r - d; }
+    else {
+      const radialPen = (1-rho) * Math.min(rx2, rz2), yPen = hy - Math.abs(ry);
+      if (yPen <= radialPen){ out.set(0, Math.sign(ry)||1, 0); pen = yPen + r; }
+      else { const l = Math.hypot(rx,rz); if (l < 1e-6) out.set(1,0,0); else out.set(rx/l,0,rz/l); pen = radialPen + r; }
+    }
+  }
+  out.applyQuaternion(m.quaternion);
+  return pen;
+}
+
+/* imported models and groups collide as their real triangles, found through a coarse grid.
+   (a model is stored centred in a unit box, so the grid cells are simple) */
+const _tri = new THREE.Triangle(), _q = new THREE.Vector3(), _tn = new THREE.Vector3(), _lc = new THREE.Vector3();
+function modelGrid(rec){
+  if (rec.grid) return rec.grid;
+  const N = 16, cells = new Array(N*N*N), idx = rec.idx, P = rec.pos, nt = idx.length / 3, tb = new Float32Array(nt * 6);
+  const cl = v => clamp(Math.floor((v + .5) * N), 0, N - 1);
+  for (let t = 0; t < nt; t++){
+    const a = idx[t*3]*3, b = idx[t*3+1]*3, c = idx[t*3+2]*3;
+    for (let k = 0; k < 3; k++){
+      const v0 = P[a+k], v1 = P[b+k], v2 = P[c+k];
+      tb[t*6+k] = Math.min(v0, v1, v2); tb[t*6+3+k] = Math.max(v0, v1, v2);
+    }
+    for (let z = cl(tb[t*6+2]); z <= cl(tb[t*6+5]); z++)
+      for (let y = cl(tb[t*6+1]); y <= cl(tb[t*6+4]); y++)
+        for (let x = cl(tb[t*6]); x <= cl(tb[t*6+3]); x++){
+          const i = (z*N + y)*N + x; (cells[i] || (cells[i] = [])).push(t);
+        }
+  }
+  return rec.grid = {N, cells, tb, stamp:new Uint32Array(nt), q:0};
+}
+function pushOutModel(c, r, m, out){
+  const rec = modelData[m.userData.model]; if (!rec) return 0;
+  const s = m.scale, ax = Math.abs(s.x), ay = Math.abs(s.y), az = Math.abs(s.z), mean = (ax + ay + az) / 3;
+  const g = modelGrid(rec), N = g.N, P = rec.pos, I = rec.idx, tb = g.tb;
+  _iq.copy(m.quaternion).invert();
+  _lc.copy(c).sub(m.position).applyQuaternion(_iq); _lc.set(_lc.x / ax, _lc.y / ay, _lc.z / az);
+  const rl = r / mean, lx = _lc.x, ly = _lc.y, lz = _lc.z;
+  if (Math.abs(lx) > .5 + rl || Math.abs(ly) > .5 + rl || Math.abs(lz) > .5 + rl) return 0;
+  const cl = v => clamp(Math.floor((v + .5) * N), 0, N - 1);
+  g.q++;
+  let best = 0, bx = 0, by = 1, bz = 0;
+  for (let z = cl(lz - rl); z <= cl(lz + rl); z++)
+    for (let y = cl(ly - rl); y <= cl(ly + rl); y++)
+      for (let x = cl(lx - rl); x <= cl(lx + rl); x++){
+        const cell = g.cells[(z*N + y)*N + x]; if (!cell) continue;
+        for (let n = 0; n < cell.length; n++){
+          const t = cell[n]; if (g.stamp[t] === g.q) continue; g.stamp[t] = g.q;
+          const o = t * 6;
+          if (lx + rl < tb[o] || lx - rl > tb[o+3] || ly + rl < tb[o+1] || ly - rl > tb[o+4] || lz + rl < tb[o+2] || lz - rl > tb[o+5]) continue;
+          const a = I[t*3]*3, b = I[t*3+1]*3, d3 = I[t*3+2]*3;
+          _tri.a.set(P[a], P[a+1], P[a+2]); _tri.b.set(P[b], P[b+1], P[b+2]); _tri.c.set(P[d3], P[d3+1], P[d3+2]);
+          _tri.closestPointToPoint(_lc, _q);
+          const dx = lx - _q.x, dy = ly - _q.y, dz = lz - _q.z, d2 = dx*dx + dy*dy + dz*dz;
+          if (d2 > rl*rl) continue;
+          _tri.getNormal(_tn);
+          const d = Math.sqrt(d2), side = dx*_tn.x + dy*_tn.y + dz*_tn.z;
+          let pen, nx, ny, nz;
+          if (side < 0){                       // centre is behind this face: only react if really close (avoids pushing through thin walls)
+            if (d > rl * .3) continue;
+            pen = rl + d; nx = _tn.x; ny = _tn.y; nz = _tn.z;
+          } else if (d > 1e-9){ pen = rl - d; nx = dx/d; ny = dy/d; nz = dz/d; }
+          else { pen = rl; nx = _tn.x; ny = _tn.y; nz = _tn.z; }
+          if (pen > best){ best = pen; bx = nx; by = ny; bz = nz; }
+        }
+      }
+  if (best <= 0) return 0;
+  out.set(bx / ax, by / ay, bz / az).normalize().applyQuaternion(m.quaternion);
+  return best * mean;
+}
+
+function spawnPoint(){
+  if (checkpoint) return checkpoint;
+  const s = world.children.find(m => m.userData.behavior === 'spawn');
+  if (!s) return {x:0, y:2, z:0, yaw:0};
+  return {x:s.position.x, y:s.position.y + Math.abs(s.scale.y) * .5 + .1, z:s.position.z,
+          yaw:new THREE.Euler().setFromQuaternion(s.quaternion, 'YXZ').y};
+}
+function respawn(keepYaw){
+  const s = spawnPoint();
+  P.pos.set(s.x, s.y, s.z); P.vel.set(0,0,0);
+  if (!keepYaw){ P.yaw = s.yaw; P.pitch = 0; }
+}
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.style.opacity = 1;
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.style.opacity = 0, 2200);
+}
+function updateHud(){
+  $('#coinStat').textContent = Object.keys(svars || {}).map(k => `   ${k}: ${svars[k]}`).join('');
+  $('#timeStat').textContent = `Time ${elapsed.toFixed(1)}s`;
+}
+
+function startPlay(){
+  if (mode === 'play') return;
+  endDrag();
+  flush();
+  prevSel = selected; select(null);
+  snapshot = new Map();
+  world.children.forEach(m => { m.userData.gone = false; snapshot.set(m, {p:m.position.clone(), q:m.quaternion.clone(), s:m.scale.clone(), v:m.visible, c:m.material.color.clone()}); });
+  const live = world.children.filter(m => !m.userData.hole);      // ungrouped holes are invisible and not solid
+  solids = live.filter(m => ['solid','bounce'].includes(m.userData.behavior));
+  triggers = live.filter(m => ['hazard','goal'].includes(m.userData.behavior));
+  climbers = live.filter(m => m.userData.props.climbable && m.userData.behavior !== 'spawn');
+  spinners = live.filter(m => m.userData.props.spin !== 0 && m.userData.behavior !== 'spawn');
+  seats = live.filter(m => m.userData.props.seat && m.userData.behavior !== 'spawn'); seatOf = null;
+  world.children.forEach(m => {
+    m.userData.collected = false;
+    if (m.userData.behavior === 'spawn' || m.userData.hole || !m.userData.props.visibleInGame) m.visible = false;
+  });
+  live.forEach(m => { if (m.userData.model && modelData[m.userData.model]) modelGrid(modelData[m.userData.model]); });   // build collision grids up front
+  for (const k in keys) keys[k] = false;
+  coins = 0; elapsed = 0; won = false;
+  respawn(false); updateHud();
+  grid.visible = false;
+  document.body.classList.add('playing');
+  mode = 'play';
+  world.children.forEach(m => look(m));          // drop editor-only ghosts and overlays
+  buildRules(); buildScripts();
+  if (seats.length) $('#tip').textContent += ' · E = sit, Space = get up';
+  rules.forEach(x => { if (x.r.on === 'start') fire(x); });
+  if (document.activeElement) document.activeElement.blur();
+  $('#pause').style.display = 'none';
+  try { renderer.domElement.requestPointerLock(); } catch(e){ $('#pause').style.display = 'flex'; }
+}
+function stopPlay(){
+  if (mode !== 'play') return;
+  mode = 'edit';
+  for (const k in keys) keys[k] = false;
+  if (document.pointerLockElement) document.exitPointerLock();
+  snapshot.forEach((st, m) => { m.position.copy(st.p); m.quaternion.copy(st.q); m.scale.copy(st.s); m.visible = st.v; m.material.color.copy(st.c); m.userData.collected = false; m.userData.gone = false; });
+  rules = []; tweens = []; sc = []; sq = []; stw = []; spn = []; checkpoint = null; seatOf = null;
+  world.children.forEach(m => look(m));          // bring the ghosts and overlays back
+  grid.visible = true;
+  document.body.classList.remove('playing');
+  $('#pause').style.display = 'none';
+  if (prevSel && prevSel.parent === world) select(prevSel);
+}
+$('#play').onclick = startPlay;
+$('#back').onclick = stopPlay;
+$('#resume').onclick = () => { try { renderer.domElement.requestPointerLock(); } catch(e){} };
+document.addEventListener('pointerlockchange', () => {
+  locked = document.pointerLockElement === renderer.domElement;
+  if (mode === 'play') $('#pause').style.display = locked ? 'none' : 'flex';
+});
+document.addEventListener('pointerlockerror', () => { if (mode === 'play') $('#pause').style.display = 'flex'; });
+document.addEventListener('mousemove', e => {
+  if (mode !== 'play' || !locked) return;
+  P.yaw -= e.movementX * .0022;
+  P.pitch = clamp(P.pitch - e.movementY * .0022, -1.5, 1.5);
+});
+
+function onTrigger(m){
+  const b = m.userData.behavior;
+  if (b === 'hazard'){
+    respawn(true); toast('Respawned');
+  } else if (b === 'goal' && !won){
+    won = true; toast(`Goal reached in ${elapsed.toFixed(1)}s`);
+  }
+}
+
+/* ---------- actions runtime ---------- */
+let rules = [], tweens = [], byUid = new Map();
+const BASE_TIP = $('#tip').textContent;
+const _td = new THREE.Vector3(), _te = new THREE.Euler(), _tq = new THREE.Quaternion(), clickRay = new THREE.Raycaster();
+const easeIO = p => p * p * (3 - 2 * p);
+function buildRules(){
+  rules = []; tweens = []; byUid = new Map();
+  world.children.forEach(m => byUid.set(m.userData.uid, m));
+  world.children.forEach(m => {
+    if (m.userData.hole) return;
+    (m.userData.actions || []).forEach(r => rules.push({m, r, st:0, busy:0, fired:0, inside:false,
+      next: (r.on === 'timer' || r.on === 'every') ? Math.max(.1, r.secs) : Infinity}));
+  });
+  const ks = [...new Set(rules.filter(x => x.r.on === 'key').map(x => keyName(x.r.key)))];
+  $('#tip').textContent = BASE_TIP + (ks.length ? ' · ' + ks.join(', ') + ' = actions' : '') + (rules.some(x => x.r.on === 'click') ? ' · click things up close' : '');
+}
+function setGone(t, g){ t.userData.gone = g; t.visible = !g; }
+function stopTween(w){ w.x.busy = 0; const i = tweens.indexOf(w); if (i >= 0) tweens.splice(i, 1); }
+function applyTween(w, k){                                    // move / turn by (v * k)
+  if (w.kind === 'move'){
+    _td.set(w.v[0] * k, w.v[1] * k, w.v[2] * k);
+    w.m.position.add(_td);
+    if (P.ground === w.m) P.pos.add(_td);                     // ride moving platforms
+  } else {
+    _te.set(rad(w.v[0]) * k, rad(w.v[1]) * k, rad(w.v[2]) * k, 'XYZ');
+    w.m.quaternion.premultiply(_tq.setFromEuler(_te));
+  }
+}
+function fire(x){
+  const r = x.r, m = x.m, mode = r.mode || 'amount';
+  const cont = (r.do === 'move' || r.do === 'rotate') && mode !== 'amount';
+  if (r.once && x.fired) return;
+  if (x.busy){                                                // still running: a second trigger can stop a continuous move
+    if (cont && r.toggle && mode !== 'hold') tweens.filter(w => w.x === x).forEach(stopTween);
+    return;
+  }
+  const t = r.target === 'self' ? m : byUid.get(r.target);
+  const needsT = TARGETED.includes(r.do) && !(r.do === 'teleport' && r.target === '');
+  if (needsT && !t) return;                                  // its target was deleted
+  x.fired++;
+  switch (r.do){
+    case 'move': case 'rotate': {
+      if (!cont){
+        const sg = r.toggle && x.st ? -1 : 1; if (r.toggle) x.st ^= 1;
+        tweens.push({x, m:t, kind:r.do, v:[r.x * sg, r.y * sg, r.z * sg], dur:Math.max(.05, r.t), p:0, e:0});
+      } else {
+        const sp = Math.hypot(r.x, r.y, r.z);
+        if (sp < 1e-6){ x.fired--; return; }                  // zero speed: nothing to do
+        tweens.push({x, m:t, kind:r.do, cont:true, v:[r.x, r.y, r.z], dir:1, run:0,
+          life: mode === 'time' ? Math.max(.05, r.t) : mode === 'limit' ? Math.max(.01, r.d) / sp : Infinity,
+          range: mode === 'pingpong' ? Math.max(.01, r.d) : 0});
+      }
+      x.busy = 1; break;
+    }
+    case 'stop': tweens.filter(w => w.m === t).forEach(stopTween); break;
+    case 'show': setGone(t, false); break;
+    case 'hide': setGone(t, true); break;
+    case 'toggleVis': setGone(t, !t.userData.gone); break;
+    case 'color': t.material.color.set(r.color); look(t); break;
+    case 'teleport':
+      if (r.target === '') P.pos.set(r.x, r.y, r.z);
+      else P.pos.set(t.position.x, t.position.y + Math.abs(t.scale.y) * .5 + .1, t.position.z);
+      P.vel.set(0, 0, 0); break;
+    case 'launch': P.vel.y = r.vy; P.grounded = false; break;
+    case 'respawn': respawn(true); break;
+    case 'message': toast(r.msg || ''); break;
+    case 'win': if (!won){ won = true; toast(`Goal reached in ${elapsed.toFixed(1)}s`); } break;
+  }
+}
+function stepTweens(dt){
+  for (let i = tweens.length - 1; i >= 0; i--){
+    const w = tweens[i];
+    if (!w.cont){                                             // "once, by an amount": eased
+      w.p = Math.min(1, w.p + dt / w.dur);
+      const e = easeIO(w.p), de = e - w.e; w.e = e;
+      applyTween(w, de);
+      if (w.p >= 1) stopTween(w);
+      continue;
+    }
+    let step = dt, done = false;                              // continuous: constant speed
+    if (w.life !== Infinity){ if (step >= w.life){ step = w.life; done = true; } w.life -= step; }
+    if (w.range){                                             // back and forth between start and start + range
+      const sp = Math.hypot(w.v[0], w.v[1], w.v[2]); let left = step;
+      while (left > 1e-9){
+        const use = Math.min(left, (w.range - w.run) / sp);
+        applyTween(w, use * w.dir); w.run += use * sp; left -= use;
+        if (w.run >= w.range - 1e-9){ w.run = 0; w.dir = -w.dir; }
+      }
+    } else applyTween(w, step);
+    if (done) stopTween(w);
+  }
+}
+function stepTimers(){
+  for (const x of rules){
+    if (x.next > elapsed) continue;
+    x.next = x.r.on === 'every' ? x.next + Math.max(.1, x.r.secs) : Infinity;
+    fire(x);
+  }
+}
+function keyRules(code){ for (const x of rules) if (x.r.on === 'key' && x.r.key === code) fire(x); }
+function keyReleased(code){                                   // "while the key is held" moves end when it is let go
+  for (const x of rules) if (x.r.on === 'key' && x.r.key === code && x.r.mode === 'hold') tweens.filter(w => w.x === x).forEach(stopTween);
+}
+function checkTouch(){
+  for (const x of rules){
+    if (x.r.on !== 'touch') continue;
+    let hit = false;
+    if (!x.m.userData.gone) for (const dy of CY){
+      _c.set(P.pos.x, P.pos.y + dy, P.pos.z);
+      if (pushOut(_c, R + .08, x.m, _n) > 0){ hit = true; break; }
+    }
+    if (hit && !x.inside) fire(x);
+    x.inside = hit;
+  }
+}
+document.addEventListener('pointerdown', e => {              // click an object while looking at it from up close (pointerdown: OrbitControls swallows mousedown)
+  if (mode !== 'play' || !locked || e.button !== 0 || !rules.some(x => x.r.on === 'click')) return;
+  clickRay.setFromCamera({x:0, y:0}, playCam); clickRay.far = 7;
+  const cands = world.children.filter(o => o.visible && !o.userData.gone && !o.userData.hole);
+  const hit = clickRay.intersectObjects(cands, false)[0];
+  if (hit) for (const x of rules) if (x.r.on === 'click' && x.m === hit.object) fire(x);
+});
+
+/* ---------- scripts: plain-English lines, e.g.  when I touch this: hide, wait 2, show ---------- */
+var sc = [], sq = [], stw = [], spn = [], svars = {}, checkpoint = null, scrFor;
+const SDIR = {up:[0,1,0], down:[0,-1,0], left:[-1,0,0], right:[1,0,0], forward:[0,0,-1], back:[0,0,1], backward:[0,0,1]};
+const SCOL = {red:'#e04848', green:'#4cd964', blue:'#4a8fe0', yellow:'#ffd23f', orange:'#ff9a3c', purple:'#9b59d0', pink:'#ff7eb6', white:'#f2f2f2', black:'#1a1a1a', gray:'#8a8f98', grey:'#8a8f98', brown:'#8b5a3c', cyan:'#3cd6e0'};
+const sEsc = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const sNum = (t, d) => { const x = t.match(/-?\d*\.?\d+/); return x ? +x[0] : d; };
+function sKey(w){
+  if (/^[a-z]$/.test(w)) return 'Key' + w.toUpperCase();
+  if (/^\d$/.test(w)) return 'Digit' + w;
+  return {space:'Space', enter:'Enter', shift:'ShiftLeft', ctrl:'ControlLeft', up:'ArrowUp', down:'ArrowDown', left:'ArrowLeft', right:'ArrowRight'}[w] || null;
+}
+function parseScript(m){
+  const out = {rules:[], errs:[]}, objs = world.children.filter(o => o !== m && !o.userData.hole);
+  (m.userData.script || '').split('\n').forEach((raw, li) => {
+    const line = raw.trim(); if (!line || /^(#|\/\/)/.test(line)) return;
+    const err = t => out.errs.push('Line ' + (li + 1) + ': ' + t);
+    const ci = line.indexOf(':');
+    if (ci < 0) return err('put a ":" after the when-part, like  when I touch this: hide');
+    let h = line.slice(0, ci).toLowerCase().trim(), x;
+    const R = {m, tr:{}, steps:[]}, tr = R.tr;
+    const cm = h.match(/\bif\s+(\w+)\s+(is at least|is at most|is more than|is less than|is not|is|>=|<=|==|>|<|=)\s+(-?[\d.]+)/);
+    if (cm){ tr.cond = {v:cm[1], op:cm[2], n:+cm[3]}; h = h.replace(cm[0], ' '); }
+    if ((x = h.match(/every\s+([\d.]+)/))){ tr.on = 'every'; tr.n = Math.max(.1, +x[1]); }
+    else if ((x = h.match(/after\s+([\d.]+)/))){ tr.on = 'after'; tr.n = Math.max(.1, +x[1]); }
+    else if (/\b(always|constantly|every frame)\b/.test(h)) tr.on = 'always';
+    else if (/(game|level|play)\s+(starts?|begins?)|on start/.test(h)) tr.on = 'start';
+    else if ((x = h.match(/\btype[sd]?\s+["']?([a-z0-9]+)/))){ tr.on = 'type'; tr.word = x[1]; tr.near = /\b(near|close)\b/.test(h); tr.touch = /\btouch(ing|es)?\b|\bstanding on\b/.test(h); }
+    else if ((x = h.match(/\bpress(?:es|ed)?\s+(.+)$/))){
+      tr.on = 'key'; tr.keys = []; tr.near = /\b(near|close)\b/.test(h); tr.touch = /\btouch(ing|es)?\b|\bstanding on\b/.test(h);
+      const skip = /^(i|im|am|also|still|while|touching|touch|touches|near|close|if|standing|at|the)$/;
+      for (const piece of x[1].split(/\s*(?:\+|\band\b)\s*/)){
+        const w = piece.trim().split(/\s+/)[0];
+        if (!w || (tr.keys.length && skip.test(w))) break;
+        const c = sKey(w);
+        if (!c){ if (!tr.keys.length) return err('I don\'t know a key called "' + w + '"'); break; }
+        tr.keys.push(c);
+      }
+    }
+    else if (/\bclick/.test(h)) tr.on = 'click';
+    else if (/\b(leave|leaves|away|far)\b/.test(h)) tr.on = 'leave';
+    else if (/\b(near|close|approach|enter)/.test(h)) tr.on = 'near';
+    else if (/\b(touch|touches|hit|hits|step|steps|walk|walks)/.test(h)) tr.on = 'touch';
+    else return err('I don\'t get "' + line.slice(0, ci).trim() + '". Try: when I touch this / when I press E / every 3 seconds / when game starts');
+    let bad = false;
+    body: for (let a of line.slice(ci + 1).split(/\s*(?:,|\bthen\b)\s*/i)){
+      a = a.trim(); if (!a) continue;
+      let al = a.toLowerCase(), v = al.split(/\s+/)[0], st = null, y;
+      const fail = t => { err(t); bad = true; };
+      if (v === 'say' || v === 'message'){ R.steps.push({k:'say', text:a.replace(/^\S+\s*/, '')}); continue; }
+      if ((y = al.match(/^add\s+(-?[\d.]+)\s+(?:to\s+)?(\w+)/))){ R.steps.push({k:'var', op:'add', v:y[2], n:+y[1]}); continue; }
+      if ((y = al.match(/^(?:take|subtract|remove)\s+(-?[\d.]+)\s+(?:from\s+)?(\w+)/))){ R.steps.push({k:'var', op:'add', v:y[2], n:-y[1]}); continue; }
+      if ((y = al.match(/^set\s+(\w+)\s+to\s+(-?[\d.]+)/))){ R.steps.push({k:'var', op:'set', v:y[1], n:+y[2]}); continue; }
+      let rest = al.replace(/^\S+\s*/, ''), tgt = 'self', best = null;
+      objs.forEach(o => { const n = o.name.toLowerCase(); if (new RegExp('(^|\\W)' + sEsc(n) + '(?=\\W|$)').test(rest) && (!best || n.length > best.name.length)) best = o; });
+      if (best){ tgt = best.userData.uid; rest = rest.replace(new RegExp('(^|\\W)' + sEsc(best.name.toLowerCase()) + '(?=\\W|$)'), ' '); }
+      rest = rest.replace(/\b(this|it|the|to|object)\b/g, ' ').trim();
+      const ps = /per\s+second/.test(rest); if (ps) rest = rest.replace(/per\s+second/, ' ');
+      const dm = rest.match(/(?:in|over|for)\s+([\d.]+)/), dur = dm ? Math.max(.05, +dm[1]) : 1; if (dm) rest = rest.replace(dm[0], ' ');
+      if (v === 'move' || v === 'slide' || v === 'go' && SDIR[rest.split(/\s+/)[0]]){
+        const dir = Object.keys(SDIR).find(k => new RegExp('\\b' + k + '\\b').test(rest)), n = sNum(rest, 1);
+        if (!dir) return fail('"' + a + '" needs a direction (up, down, left, right, forward, back)');
+        st = {k:'move', t:tgt, v:SDIR[dir].map(c => c * n), dur, tog:v === 'slide', f:false, ps};
+      } else if (v === 'spin') st = {k:'spin', t:tgt, w:sNum(rest, 90)};
+      else if (v === 'turn' || v === 'rotate') st = {k:'turn', t:tgt, deg:sNum(rest, 90), dur};
+      else if (v === 'stop') st = {k:'stop', t:tgt};
+      else if (v === 'hide' || v === 'show' || v === 'toggle') st = {k:'vis', t:tgt, mode:v};
+      else if (v === 'color' || v === 'colour'){
+        const c = SCOL[rest.split(/\s+/)[0]] || (rest.match(/#[0-9a-f]{3,6}\b/) || [])[0];
+        if (!c) return fail('I don\'t know the color "' + rest + '" (try red, green, blue, yellow, or a #hex)');
+        st = {k:'color', t:tgt, c};
+      } else if (v === 'respawn') st = {k:'respawn'};
+      else if (v === 'win' || v === 'finish') st = {k:'win'};
+      else if (v === 'save' || v === 'checkpoint') st = {k:'cp'};
+      else if (v === 'launch' || v === 'bounce' || v === 'jump') st = {k:'launch', n:sNum(rest, 14)};
+      else if (v === 'teleport' || v === 'tp' || v === 'go'){ if (!best) return fail('"' + a + '": which object? e.g.  teleport to Cube 2'); st = {k:'tp', t:tgt}; }
+      else if (v === 'wait') st = {k:'wait', n:sNum(rest, 1)};
+      else return fail('I don\'t know "' + v + '". Try: move, slide, spin, hide, show, color, say, wait, respawn, win');
+      R.steps.push(st);
+    }
+    if (!bad && R.steps.length) out.rules.push(R); else if (!bad) err('nothing after the ":"');
+  });
+  return out;
+}
+const SEX = {
+  'Door: press E to slide up': 'when I press E near this: slide up 3',
+  'Auto door (opens when you walk up)': 'when I get near this: move up 3\nwhen I leave this: move down 3',
+  'Moving platform': 'every 3 seconds: slide right 6 in 3 seconds',
+  'Press E while touching': 'when I press E while touching this: color green, say Activated!',
+  'Type a cheat word': 'when I type jump: launch 25, say Boost!',
+  'Spinner': 'when game starts: spin 90',
+  'Always drifting': 'when always: move right 2 per second',
+  'Kill block': 'when I touch this: respawn',
+  'Checkpoint': 'when I touch this: save checkpoint, color green, say Checkpoint saved!',
+  'Button that opens "Door"': 'when I touch this: color green, slide up 3 Door',
+  'Blinking block': 'every 2 seconds: toggle',
+  'Crumbling floor': 'when I touch this: wait 0.7, hide, wait 3, show',
+  'Finish line': 'when I touch this: win'
+};
+(() => { const e = $('#scrEx'); e.appendChild(new Option('Insert an example…', '')); Object.keys(SEX).forEach(k => e.appendChild(new Option(k, k))); })();
+$('#scrEx').onchange = e => {
+  const k = e.target.value; e.target.value = ''; if (!k || !selected) return;
+  const ta = $('#scr'); ta.value = (ta.value.trim() ? ta.value.replace(/\s+$/, '') + '\n' : '') + SEX[k];
+  selected.userData.script = ta.value; touch(); checkScript();
+};
+$('#scr').addEventListener('keydown', e => e.stopPropagation());
+$('#scr').oninput = e => { if (!selected) return; selected.userData.script = e.target.value; touch(); checkScript(); };
+
+const TUTORIAL = `BLOCKYARD SCRIPT TUTORIAL
+========================
+
+You do not need to know how to code. A script is a few lines of plain English.
+Select an object, type in its Script box, then press Play.
+
+
+1. THE BASIC SHAPE
+------------------
+Every line looks like this:
+
+    when <something happens>: <do this>, <then this>, <then this>
+
+- The colon ":" splits the "when" part from the "do" part.
+- Separate steps with commas.
+- One line = one behavior. Add as many lines as you want.
+- Lines starting with # are ignored (use them for notes).
+- Capital letters do not matter.
+
+Example:
+
+    when I touch this: color red, say Ouch!, wait 2, color green
+
+
+2. WHEN (what starts a line)
+----------------------------
+    when I touch this            you walk into the object
+    when I press E               you press that key anywhere (any letter, number, space, shift...)
+    when I press E near this     you press the key while close to the object
+    when I press E while touching this   press the key while standing on / touching it
+    when I press Shift and E     press two keys together (you can also write Shift+E)
+    when I type hello            type those letters one after another (within 2 seconds)
+    when I click this            you click it from up close
+    when I get near this         you walk up to it
+    when I leave this            you walk away from it
+    when game starts             right when Play begins
+    every 3 seconds              over and over, every 3 seconds
+    after 5 seconds              one time, 5 seconds after Play begins
+    always                       every single frame the whole time you play (pair it with "if" or "per second")
+
+You can add a condition to any of them:
+
+    when I touch this if counter is at least 3: win
+
+Conditions: is, is not, is at least, is at most, is more than, is less than
+(you can also use = > < >= <=).
+
+
+3. DO (what happens)
+--------------------
+Moving:
+    move up 3                    move 3 units up (every time it fires, it moves again)
+    slide up 3                   move up the first time, back down the next time (doors!)
+    slide right 6 in 3 seconds   the "in 3 seconds" part sets how long it takes
+    move up 2 per second         keep moving at that speed (great with "when always")
+    turn 90                      rotate 90 degrees, once
+    spin 90                      spin forever, 90 degrees per second
+    stop                         stop spinning or moving
+
+    Directions: up, down, left, right, forward, back
+
+Showing:
+    hide    show    toggle       (toggle flips between hidden and shown)
+    color red                    red, green, blue, yellow, orange, purple, pink,
+                                 white, black, gray, brown, cyan, or a code like #ff8800
+
+Player:
+    respawn                      send the player back to the start (or last checkpoint)
+    save checkpoint              respawn here from now on
+    launch 15                    throw the player upward
+    teleport to Cube 2           move the player on top of another object
+    win                          finish the game
+
+Other:
+    say Hello!                   show a message on screen (no commas inside the message)
+    wait 2                       pause 2 seconds, then keep going with the next steps
+
+
+4. AFFECTING OTHER OBJECTS
+--------------------------
+If you do not name anything, the step affects the object you are writing the script on.
+To affect a different object, just write its name (exactly as shown in the Scene list):
+
+    hide Door
+    slide up 3 Door
+    color green Button 2
+
+Tip: rename objects in the inspector to something easy like Door or Gate.
+The name can go before or after the other words.
+
+
+5. NUMBERS YOU KEEP TRACK OF
+----------------------------
+You can make up any number name and use it as a counter:
+
+    add 1 to counter
+    take 1 from counter
+    set counter to 0
+
+Numbers you use appear at the top of the screen during play, and you can
+check them with "if" (see section 2).
+
+Note: say takes the whole rest of the step as text, so do not put commas inside a message.
+
+
+6. READY-TO-USE EXAMPLES
+------------------------
+Door that opens when you press E next to it:
+    when I press E near this: slide up 3
+
+Door that opens when you walk up and closes when you leave:
+    when I get near this: move up 3
+    when I leave this: move down 3
+
+Moving platform (goes back and forth forever):
+    every 3 seconds: slide right 6 in 3 seconds
+
+Spinning blade or fan:
+    when game starts: spin 90
+
+Lava / kill block:
+    when I touch this: respawn
+
+Checkpoint:
+    when I touch this: save checkpoint, color green, say Checkpoint saved!
+
+Button that opens an object called Door:
+    when I touch this: color green, slide up 3 Door
+
+Blinking block:
+    every 2 seconds: toggle
+
+Crumbling floor (falls, then comes back):
+    when I touch this: wait 0.7, hide, wait 3, show
+
+Finish line:
+    when I touch this: win
+
+
+7. IF SOMETHING DOES NOT WORK
+-----------------------------
+Look under the Script box. It says "lines understood" when everything is fine,
+or tells you which line it could not read and why.
+Most mistakes are a missing ":" or a name that does not match an object.
+
+
+8. SEATS
+--------
+Select an object and switch on "Seat" in its Properties list.
+While playing, walk up to it and press E to sit. Press Space (or E) to get up.
+A seat that moves (like a platform) carries you with it.
+`;
+$('#scrTut').onclick = e => { e.preventDefault(); const u = URL.createObjectURL(new Blob([TUTORIAL], {type:'text/plain;charset=utf-8'})); window.open(u, '_blank'); };
+function loadScript(){ scrFor = selected; $('#scr').value = selected ? (selected.userData.script || '') : ''; checkScript(); }
+function checkScript(){
+  const st = $('#scrStat'), m = selected; st.textContent = '';
+  if (!m || !m.userData.script) return;
+  const r = parseScript(m);
+  st.textContent = r.errs.length ? '⚠ ' + r.errs.join('   ') : '✓ ' + r.rules.length + (r.rules.length === 1 ? ' line understood' : ' lines understood');
+  st.style.color = r.errs.length ? '#ff8a6a' : '';
+}
+function buildScripts(){
+  sc = []; sq = []; stw = []; spn = []; svars = {}; checkpoint = null; tbuf = '';
+  let bad = '';
+  world.children.forEach(m => {
+    if (m.userData.hole || !m.userData.script) return;
+    const r = parseScript(m);
+    r.rules.forEach(x => { x.inside = false; x.next = (x.tr.on === 'every' || x.tr.on === 'after') ? x.tr.n : Infinity; sc.push(x); });
+    if (r.errs.length && !bad) bad = m.name + ' - ' + r.errs[0];
+  });
+  if (bad) toast('Script problem: ' + bad);
+  sc.forEach(x => { if (x.tr.on === 'start') sFire(x); });
+}
+const sBy = id => world.children.find(o => o.userData.uid === id);
+const sNear = m => P.pos.distanceTo(m.position) < 2.4 + Math.max(Math.abs(m.scale.x), Math.abs(m.scale.y), Math.abs(m.scale.z)) * .5;
+function sTouch(m){ for (const dy of CY){ _c.set(P.pos.x, P.pos.y + dy, P.pos.z); if (pushOut(_c, R + .08, m, _n) > 0) return true; } return false; }
+function sOK(c){
+  if (!c) return true; const a = svars[c.v] || 0, n = c.n;
+  switch (c.op){ case 'is at least': case '>=': return a >= n; case 'is at most': case '<=': return a <= n; case 'is more than': case '>': return a > n;
+    case 'is less than': case '<': return a < n; case 'is not': return a !== n; default: return a === n; }
+}
+function sFire(x){ if (sOK(x.tr.cond)) runSteps(x, 0); }
+function runSteps(x, i){
+  for (; i < x.steps.length; i++){
+    const st = x.steps[i];
+    if (st.k === 'wait'){ sq.push({at:elapsed + st.n, x, i:i + 1}); return; }
+    doStep(x, st);
+  }
+}
+const _sd = new THREE.Vector3(), _se = new THREE.Euler(), _sq = new THREE.Quaternion();
+function doStep(x, st){
+  const t = st.t === 'self' ? x.m : st.t ? sBy(st.t) : null;
+  if (st.t && !t) return;
+  switch (st.k){
+    case 'move': { if (st.ps){ _sd.set(st.v[0] * sdt, st.v[1] * sdt, st.v[2] * sdt); t.position.add(_sd); if (P.ground === t) P.pos.add(_sd); break; } const sg = st.tog && st.f ? -1 : 1; if (st.tog) st.f = !st.f; stw.push({m:t, kind:'move', v:st.v.map(c => c * sg), dur:st.dur, p:0, e:0}); break; }
+    case 'turn': stw.push({m:t, kind:'rot', v:[0, st.deg, 0], dur:st.dur, p:0, e:0}); break;
+    case 'spin': spn = spn.filter(s => s.m !== t); spn.push({m:t, w:st.w}); break;
+    case 'stop': spn = spn.filter(s => s.m !== t); stw = stw.filter(w => w.m !== t); break;
+    case 'vis': setGone(t, st.mode === 'hide' ? true : st.mode === 'show' ? false : !t.userData.gone); break;
+    case 'color': t.material.color.set(st.c); look(t); break;
+    case 'say': toast(st.text); break;
+    case 'respawn': respawn(true); break;
+    case 'win': if (!won){ won = true; toast(`Goal reached in ${elapsed.toFixed(1)}s`); } break;
+    case 'launch': P.vel.y = st.n; P.grounded = false; break;
+    case 'tp': P.pos.set(t.position.x, t.position.y + Math.abs(t.scale.y) * .5 + .1, t.position.z); P.vel.set(0, 0, 0); break;
+    case 'cp': checkpoint = {x:x.m.position.x, y:x.m.position.y + Math.abs(x.m.scale.y) * .5 + .1, z:x.m.position.z, yaw:P.yaw}; break;
+    case 'var': svars[st.v] = st.op === 'set' ? st.n : (svars[st.v] || 0) + st.n; updateHud(); break;
+  }
+}
+var sdt = 0;
+function stepScripts(dt){
+  sdt = dt;
+  for (const x of sc){
+    const on = x.tr.on;
+    if (on === 'always') sFire(x);
+    else if (on === 'every' || on === 'after'){ if (x.next <= elapsed){ x.next = on === 'every' ? x.next + x.tr.n : Infinity; sFire(x); } }
+    else if (on === 'touch'){ const h = !x.m.userData.gone && sTouch(x.m); if (h && !x.inside) sFire(x); x.inside = h; }
+    else if (on === 'near' || on === 'leave'){
+      const n = !x.m.userData.gone && sNear(x.m);
+      if (on === 'near' ? (n && !x.inside) : (!n && x.inside)) sFire(x);
+      x.inside = n;
+    }
+  }
+  for (let i = sq.length - 1; i >= 0; i--) if (sq[i].at <= elapsed){ const w = sq.splice(i, 1)[0]; runSteps(w.x, w.i); }
+  for (let i = stw.length - 1; i >= 0; i--){
+    const w = stw[i]; w.p = Math.min(1, w.p + dt / w.dur);
+    const e = easeIO(w.p), d = e - w.e; w.e = e;
+    if (w.kind === 'move'){ _sd.set(w.v[0] * d, w.v[1] * d, w.v[2] * d); w.m.position.add(_sd); if (P.ground === w.m) P.pos.add(_sd); }
+    else { _se.set(rad(w.v[0]) * d, rad(w.v[1]) * d, rad(w.v[2]) * d, 'XYZ'); w.m.quaternion.premultiply(_sq.setFromEuler(_se)); }
+    if (w.p >= 1) stw.splice(i, 1);
+  }
+  for (const s of spn) s.m.rotateOnWorldAxis(UP, rad(s.w) * dt);
+}
+var tbuf = '', tlast = 0;
+function scriptKey(code){
+  const ok = t => (!t.near || sNear(x.m)) && (!t.touch || sTouch(x.m));
+  let x;
+  for (x of sc){ const t = x.tr; if (t.on === 'key' && t.keys.includes(code) && t.keys.every(k => keys[k]) && ok(t)) sFire(x); }
+  if (/^(Key[A-Z]|Digit\d)$/.test(code)){                         // typed words, like "when I type jump"
+    if (elapsed - tlast > 2) tbuf = '';
+    tlast = elapsed; tbuf = (tbuf + code.slice(-1).toLowerCase()).slice(-24);
+    for (x of sc){ const t = x.tr; if (t.on === 'type' && tbuf.endsWith(t.word) && ok(t)){ sFire(x); tbuf = ''; } }
+  }
+}
+document.addEventListener('pointerdown', e => {
+  if (mode !== 'play' || !locked || e.button !== 0 || !sc.some(x => x.tr.on === 'click')) return;
+  clickRay.setFromCamera({x:0, y:0}, playCam); clickRay.far = 7;
+  const hit = clickRay.intersectObjects(world.children.filter(o => o.visible && !o.userData.gone && !o.userData.hole), false)[0];
+  if (hit) for (const x of sc) if (x.tr.on === 'click' && x.m === hit.object) sFire(x);
+});
+
+var seats = [], seatOf = null;
+const seatRange = m => 2 + Math.max(Math.abs(m.scale.x), Math.abs(m.scale.z)) * .5 + Math.abs(m.scale.y) * .5;
+function seatKey(code){
+  if (seatOf){
+    if (code === 'Space' || code === 'KeyE'){ P.pos.y = seatOf.position.y + Math.abs(seatOf.scale.y) * .5 + .1; P.vel.set(0, 0, 0); seatOf = null; }
+    return;
+  }
+  if (code !== 'KeyE') return;
+  let best = null, bd = 1e9;
+  for (const m of seats){ if (m.userData.gone) continue; const d = P.pos.distanceTo(m.position); if (d < seatRange(m) && d < bd){ best = m; bd = d; } }
+  if (best){ seatOf = best; toast('Seated - press Space to get up'); }
+}
+function seatFollow(){            // sitting: you ride the seat, lowered a bit so the view sits on it
+  const m = seatOf;
+  P.pos.set(m.position.x, m.position.y + Math.abs(m.scale.y) * .5 - .45, m.position.z);
+  P.vel.set(0, 0, 0); P.grounded = true; P.ground = m;
+}
+
+function physics(dt){
+  const f = (keys.KeyW||keys.ArrowUp ? 1:0) - (keys.KeyS||keys.ArrowDown ? 1:0);
+  const sd = (keys.KeyD||keys.ArrowRight ? 1:0) - (keys.KeyA||keys.ArrowLeft ? 1:0);
+  const sin = Math.sin(P.yaw), cos = Math.cos(P.yaw);
+  let wx = -sin*f + cos*sd, wz = -cos*f - sin*sd;
+  const len = Math.hypot(wx, wz); if (len > 0){ wx /= len; wz /= len; }
+  const sp = (keys.ShiftLeft || keys.ShiftRight) ? 9 : 5.5;
+  const k = 1 - Math.exp(-(P.grounded ? 14 : 4) * dt);
+  P.vel.x += (wx*sp - P.vel.x) * k;
+  P.vel.z += (wz*sp - P.vel.z) * k;
+  P.vel.y -= 26 * dt;
+  let climbing = false;                     // touching a climbable surface?
+  if (climbers.length && f !== 0){
+    find: for (const m of climbers){
+      if (m.userData.gone) continue;
+      for (const dy of CY){
+        _c.set(P.pos.x, P.pos.y + dy, P.pos.z);
+        if (pushOut(_c, R + .15, m, _n) > 0){ climbing = true; break find; }
+      }
+    }
+  }
+  if (climbing){ if (f > 0) P.vel.y = 4.5; else if (!P.grounded) P.vel.y = -4.5; }
+  if (keys.Space && P.grounded){ P.vel.y = 9; P.grounded = false; }
+  P.pos.addScaledVector(P.vel, dt);
+
+  P.grounded = false; P.ground = null;
+  let bounced = false, bounceV = 0;
+  for (let it = 0; it < 3; it++){
+    for (const dy of CY){
+      _c.set(P.pos.x, P.pos.y + dy, P.pos.z);
+      for (const m of solids){
+        if (m.userData.gone) continue;
+        const pen = pushOut(_c, R, m, _n);
+        if (pen <= 0) continue;
+        P.pos.addScaledVector(_n, pen); _c.addScaledVector(_n, pen);
+        const vn = P.vel.dot(_n); if (vn < 0) P.vel.addScaledVector(_n, -vn);
+        if (_n.y > .6){ P.grounded = true; P.ground = m; if (m.userData.behavior === 'bounce'){ bounced = true; bounceV = Math.max(bounceV, m.userData.props.bounce); } }
+      }
+    }
+  }
+  if (bounced){ P.vel.y = bounceV; P.grounded = false; }
+
+  for (const m of triggers){
+    if (m.userData.collected || m.userData.gone) continue;
+    const rr = R + .05;
+    for (const dy of CY){
+      _c.set(P.pos.x, P.pos.y + dy, P.pos.z);
+      if (pushOut(_c, rr, m, _n) > 0){ onTrigger(m); break; }
+    }
+  }
+  if (P.pos.y < -30){ respawn(true); toast('Out of bounds'); }
+}
+
+// ticked boxes and sliders keep focus after a click, so they must not block WASD; only places you type do
+const typing = el => !!(el && el.matches && el.matches('textarea,select,[contenteditable],input:not([type=checkbox]):not([type=range]):not([type=color]):not([type=file]):not([type=button])'));
+document.addEventListener('keydown', e => {
+  if (typing(e.target)) return;
+  if (mode === 'play'){
+    keys[e.code] = true;
+    if (['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
+    if (!e.repeat && locked){ keyRules(e.code); scriptKey(e.code); seatKey(e.code); }
+    return;
+  }
+  if (e.code === 'AltLeft' || e.code === 'AltRight'){ e.preventDefault(); if (!altDown){ altDown = true; applySnap(); } return; }
+  if (e.ctrlKey || e.metaKey){
+    if (e.code === 'KeyD'){ e.preventDefault(); dupSel(); }
+    else if (e.code === 'KeyG'){ e.preventDefault(); e.shiftKey ? ungroupSel() : groupSelected(); }
+    else if (e.code === 'KeyC'){ copySel(); }
+    else if (e.code === 'KeyV'){ e.preventDefault(); paste(); }
+    else if (e.code === 'KeyZ'){ e.preventDefault(); e.shiftKey ? redo() : undo(); }
+    else if (e.code === 'KeyY'){ e.preventDefault(); redo(); }
+    return;
+  }
+  if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight') && !shiftDown){ shiftDown = true; applySnap(); }
+  keys[e.code] = true;                      // held keys drive the fly camera (WASD, Q/E, Shift)
+  switch (e.code){
+    case 'Digit1': case 'Numpad1': setMode('translate'); break;
+    case 'Digit2': case 'Numpad2': setMode('rotate'); break;
+    case 'Digit3': case 'Numpad3': setMode('scale'); break;
+    case 'KeyL': toggleLock(); break;
+    case 'Delete': case 'Backspace': deleteSel(); break;
+    case 'Escape': select(null); break;
+    case 'KeyP': startPlay(); break;
+    case 'KeyF': if (selected){ orbit.target.copy(selected.position); } break;
+    case 'ArrowUp': case 'ArrowDown': case 'ArrowLeft': case 'ArrowRight': case 'PageUp': case 'PageDown': nudge(e); break;
+  }
+});
+document.addEventListener('keyup', e => {
+  keys[e.code] = false;
+  if (mode === 'play') keyReleased(e.code);
+  if ((e.code === 'AltLeft' || e.code === 'AltRight') && altDown){ altDown = false; applySnap(); }
+  if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight') && shiftDown){ shiftDown = false; applySnap(); }
+});
+addEventListener('blur', () => {
+  for (const k in keys) keys[k] = false;
+  if (altDown || shiftDown){ altDown = false; shiftDown = false; applySnap(); }
+});
+document.addEventListener('visibilitychange', () => { for (const k in keys) keys[k] = false; });
+document.addEventListener('focusin', e => { if (typing(e.target)) for (const k in keys) keys[k] = false; });   // you started typing: stop flying
+
+/* ---------- fly camera: WASD / Q E + scroll wheel ---------- */
+const flyVel = new THREE.Vector3(), _fw = new THREE.Vector3(), _rt = new THREE.Vector3(), _in = new THREE.Vector3(), _mv = new THREE.Vector3();
+const FLY_LIMIT = 150, MIN_CAM_Y = .4;
+function repivot(){                       // keep the orbit pivot on the view ray, resting on the ground ahead of you
+  editCam.getWorldDirection(_fw);
+  const d = _fw.y < -.05 ? clamp(-editCam.position.y / _fw.y, 3, 60) : 12;
+  orbit.target.copy(editCam.position).addScaledVector(_fw, d);
+}
+function moveRig(v){
+  const c = editCam.position;
+  const nx = clamp(c.x + v.x, -FLY_LIMIT, FLY_LIMIT), nz = clamp(c.z + v.z, -FLY_LIMIT, FLY_LIMIT);
+  const ny = clamp(c.y + v.y, MIN_CAM_Y, FLY_LIMIT);
+  c.set(nx, ny, nz);
+  repivot();
+}
+function flyStep(dt){
+  const f = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0);
+  const s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
+  const u = (keys.KeyE ? 1 : 0) - (keys.KeyQ ? 1 : 0);
+  const fast = keys.ShiftLeft || keys.ShiftRight;
+  editCam.getWorldDirection(_fw);                      // W goes exactly where you are looking (up or down included)
+  _rt.set(-_fw.z, 0, _fw.x);
+  if (_rt.lengthSq() < 1e-4) _rt.set(1, 0, 0).applyQuaternion(editCam.quaternion);   // looking straight up/down
+  _rt.y = 0; _rt.normalize();
+  _in.set(0, 0, 0).addScaledVector(_fw, f).addScaledVector(_rt, s);
+  if (_in.lengthSq() > 0) _in.normalize();
+  _in.multiplyScalar(fast ? 24 : 9);
+  _in.y += u * (fast ? 16 : 6);                       // Q/E still nudge straight down/up
+  flyVel.lerp(_in, 1 - Math.exp(-12 * dt));           // eases in and out instead of jerking
+  if (flyVel.lengthSq() < 1e-4){ flyVel.set(0, 0, 0); return; }
+  moveRig(_mv.copy(flyVel).multiplyScalar(dt));
+}
+renderer.domElement.addEventListener('wheel', e => {
+  if (mode !== 'edit') return;
+  e.preventDefault();
+  const dy = clamp(e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY, -300, 300);
+  editCam.getWorldDirection(_mv);
+  moveRig(_mv.multiplyScalar(-dy * .02 * (e.shiftKey ? 3 : 1)));   // scroll up = forward, along where you're facing
+}, {passive:false});
+
+/* the top bar scrolls sideways (no visible bar) when the window is too narrow for every button */
+$('#top').addEventListener('wheel', e => {
+  const t = e.currentTarget; if (t.scrollWidth <= t.clientWidth) return;
+  t.scrollLeft += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; e.preventDefault();
+}, {passive:false});
+
+
+/* ---------- free look: dragging turns the camera where you stand, it never moves you ---------- */
+let lookDrag = null, lastLookEnd = 0;
+renderer.domElement.addEventListener('pointerdown', e => { lookDrag = (mode === 'edit' && ((e.button === 0 && !tc.axis) || e.button === 2)) ? {x:e.clientX, y:e.clientY, moved:0} : null; });
+addEventListener('pointerup', () => { if (lookDrag && lookDrag.moved >= 5) lastLookEnd = performance.now(); lookDrag = null; });
+addEventListener('pointermove', e => {
+  if (!lookDrag || mode !== 'edit' || tc.dragging) return;
+  if (!e.buttons){ lookDrag = null; return; }              // released outside the window: stop turning
+  const dx = e.clientX - lookDrag.x, dy = e.clientY - lookDrag.y;
+  lookDrag.x = e.clientX; lookDrag.y = e.clientY; lookDrag.moved += Math.abs(dx) + Math.abs(dy);
+  if (lookDrag.moved < 5) return;                         // a plain click still selects
+  editCam.getWorldDirection(_fw);
+  let yaw = Math.atan2(-_fw.x, -_fw.z), pitch = Math.asin(clamp(_fw.y, -1, 1));
+  yaw -= dx * .004; pitch = clamp(pitch - dy * .004, -1.5, 1.5);
+  const dist = clamp(editCam.position.distanceTo(orbit.target), 3, 60), cp = Math.cos(pitch);
+  _fw.set(-Math.sin(yaw) * cp, Math.sin(pitch), -Math.cos(yaw) * cp);
+  orbit.target.copy(editCam.position).addScaledVector(_fw, dist);   // aim by moving the pivot; the camera itself stays put
+  editCam.lookAt(orbit.target); editCam.updateMatrixWorld();         // turn now, so flying (W) uses the new direction instead of undoing the turn
+});
+
+/* right-drag looks around, so the browser's right-click menu must never open over the viewport (it also swallows key-up events and leaves you flying) */
+addEventListener('contextmenu', e => {
+  if (mode === 'edit' && (e.target === renderer.domElement || performance.now() - lastLookEnd < 400)) e.preventDefault();
+});
+/* fly while dragging an object with the gizmo: when the camera moves under a still cursor, the object stays glued to the cursor */
+let lastPtr = null;
+const _cp = new THREE.Vector3(), _cq = new THREE.Quaternion();
+renderer.domElement.addEventListener('pointermove', e => { if (e.isTrusted) lastPtr = {x:e.clientX, y:e.clientY, id:e.pointerId, type:e.pointerType}; });
+function followCursor(){
+  const moved = editCam.position.distanceToSquared(_cp) > 1e-8 || editCam.quaternion.angleTo(_cq) > 1e-5;
+  _cp.copy(editCam.position); _cq.copy(editCam.quaternion);
+  if (!moved || !tc.dragging || !lastPtr) return;
+  editCam.updateMatrixWorld();
+  renderer.domElement.dispatchEvent(new PointerEvent('pointermove', {clientX:lastPtr.x, clientY:lastPtr.y, pointerId:lastPtr.id, pointerType:lastPtr.type, bubbles:true}));
+}
+
+/* ---------- loop ---------- */
+function resize(){
+  const v = $('#view'), w = Math.max(1, v.clientWidth), h = Math.max(1, v.clientHeight);
+  renderer.setSize(w, h);
+  editCam.aspect = playCam.aspect = w / h;
+  editCam.updateProjectionMatrix(); playCam.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+new ResizeObserver(resize).observe($('#view'));   // the viewport is the space between the docked panels
+
+const clock = new THREE.Clock();
+(function frame(){
+  requestAnimationFrame(frame);
+  const dt = Math.min(clock.getDelta(), .05);
+  syncMarks(dt);
+  if (mode === 'edit'){
+    flyStep(dt);
+    orbit.update();
+    followCursor(); dragUpdate();
+    if (selBox) selBox.update();
+    multiBoxes.forEach(b => b.update());
+    renderer.render(scene, editCam);
+  } else {
+    if (locked){
+      elapsed += dt;
+      stepTweens(dt); stepTimers(); stepScripts(dt);
+      if (seatOf && seatOf.userData.gone) seatOf = null;
+      if (seatOf) seatFollow(); else for (let i = 0; i < 3; i++) physics(dt / 3);
+      checkTouch();
+      for (const m of spinners) m.rotateOnWorldAxis(UP, rad(m.userData.props.spin) * dt);
+      if ((frame.n = (frame.n || 0) + 1) % 6 === 0) updateHud();
+    }
+    playCam.position.set(P.pos.x, P.pos.y + EYE, P.pos.z);
+    playCam.rotation.set(P.pitch, P.yaw, 0);
+    renderer.render(scene, playCam);
+  }
+})();
+
+/* ---------- menu bar + collapsible panels ---------- */
+(function(){
+  const bar = $('#menubar');
+  const closeAll = () => bar.querySelectorAll('.menu.open').forEach(m => m.classList.remove('open'));
+  bar.querySelectorAll('.menu').forEach(menu => {
+    const open = () => {
+      closeAll();
+      menu.querySelectorAll('[data-do]').forEach(a => {                 // menu items mirror the real buttons: greyed out, ticked
+        const t = $(a.dataset.do);
+        a.classList.toggle('dis', !!t.disabled);
+        a.classList.toggle('chk', t.type === 'checkbox' && t.checked);
+      });
+      menu.classList.add('open');
+    };
+    menu.firstElementChild.onclick = e => { e.stopPropagation(); menu.classList.contains('open') ? closeAll() : open(); };
+    menu.onmouseenter = () => { if (bar.querySelector('.menu.open') && !menu.classList.contains('open')) open(); };
+  });
+  bar.addEventListener('click', e => {
+    const a = e.target.closest('[data-do]'); if (!a || a.classList.contains('dis')) return;
+    closeAll(); $(a.dataset.do).click();
+  });
+  addEventListener('pointerdown', e => { if (!bar.contains(e.target)) closeAll(); }, true);
+  document.querySelectorAll('.phead').forEach(h => h.onclick = () => h.parentElement.classList.toggle('collapsed'));
+  ['input', 'change'].forEach(t => $('#color').addEventListener(t, () => refreshList()));   // keep layer thumbnails in step with the color
+  $('#colorRecent').addEventListener('click', () => refreshList());
+})();
+
+/* ---------- .bko file format ----------
+   Binary, not text: "BKO" + version + flags, then a body (deflate-compressed when the browser supports it):
+   [string table: every name/key stored once][project name][textures][models][objects].
+   Numbers are exact: values with up to 3 decimals (nearly all of them) take 1-3 bytes as varints, anything else
+   is stored as a full 64-bit double, so nothing is ever rounded. Meshes are stored as raw bytes, floats byte-shuffled
+   and indices delta-coded so they compress well. Properties still at their default cost nothing. */
+const bkTE = new TextEncoder(), bkTD = new TextDecoder();
+class BkW {
+  constructor(){ this.b = new Uint8Array(4096); this.n = 0; this.st = new Map(); this.sl = []; }
+  need(k){ if (this.n + k > this.b.length){ const nb = new Uint8Array(Math.max(this.b.length * 2, this.n + k)); nb.set(this.b); this.b = nb; } }
+  u8(v){ this.need(1); this.b[this.n++] = v; }
+  vi(v){ while (v >= 128){ this.u8(v % 128 | 128); v = Math.floor(v / 128); } this.u8(v); }
+  zz(v){ this.vi(v < 0 ? -2 * v - 1 : 2 * v); }
+  raw(a){ this.need(a.length); this.b.set(a, this.n); this.n += a.length; }
+  str(t){ let i = this.st.get(t); if (i === undefined){ i = this.sl.length; this.st.set(t, i); this.sl.push(t); } this.vi(i); }
+  num(x){
+    const n = Math.round(x * 1000);
+    if (Math.abs(n) < 2 ** 40 && n / 1000 === x) this.vi(2 * (n < 0 ? -2 * n - 1 : 2 * n));
+    else { this.vi(1); this.need(8); new DataView(this.b.buffer, this.n, 8).setFloat64(0, x, true); this.n += 8; }
+  }
+  val(v){
+    if (v === null || v === undefined) this.u8(0);
+    else if (v === false) this.u8(1); else if (v === true) this.u8(2);
+    else if (typeof v === 'number'){ this.u8(3); this.num(v); }
+    else if (typeof v === 'string'){ this.u8(4); this.str(v); }
+    else if (Array.isArray(v)){ this.u8(5); this.vi(v.length); v.forEach(x => this.val(x)); }
+    else { const k = Object.keys(v); this.u8(6); this.vi(k.length); k.forEach(key => { this.str(key); this.val(v[key]); }); }
+  }
+}
+class BkR {
+  constructor(b){ this.b = b; this.i = 0; this.sl = []; }
+  u8(){ if (this.i >= this.b.length) throw new Error('The file is cut off.'); return this.b[this.i++]; }
+  vi(){ let v = 0, m = 1, c; do { c = this.u8(); v += (c & 127) * m; m *= 128; } while (c & 128); return v; }
+  zz(){ const v = this.vi(); return v % 2 ? -(v + 1) / 2 : v / 2; }
+  raw(n){ if (this.i + n > this.b.length) throw new Error('The file is cut off.'); const a = this.b.subarray(this.i, this.i + n); this.i += n; return a; }
+  str(){ return this.sl[this.vi()]; }
+  num(){ const t = this.vi(); if (t === 1){ const a = this.raw(8); return new DataView(a.buffer, a.byteOffset, 8).getFloat64(0, true); } const z = t / 2; return (z % 2 ? -(z + 1) / 2 : z / 2) / 1000; }
+  val(){
+    switch (this.u8()){
+      case 0: return null; case 1: return false; case 2: return true; case 3: return this.num(); case 4: return this.str();
+      case 5: { const n = this.vi(), a = []; for (let k = 0; k < n; k++) a.push(this.val()); return a; }
+      default: { const n = this.vi(), o = {}; for (let k = 0; k < n; k++){ const key = this.str(), v = this.val(); if (key !== '__proto__') o[key] = v; } return o; }
+    }
+  }
+}
+function bkShuf(b){ const n = b.length >> 2, o = new Uint8Array(b.length); for (let i = 0; i < n; i++) for (let j = 0; j < 4; j++) o[j * n + i] = b[i * 4 + j]; return o; }
+function bkUnshuf(o){ const n = o.length >> 2, b = new Uint8Array(o.length); for (let i = 0; i < n; i++) for (let j = 0; j < 4; j++) b[i * 4 + j] = o[j * n + i]; return b; }
+async function bkPipe(bytes, S){ return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new S('deflate-raw'))).arrayBuffer()); }
+function bkObjW(w, o){
+  const rp = o.repeat && !(o.repeat[0] === 1 && o.repeat[1] === 1);
+  const f = (o.locked ? 1 : 0) | (o.base ? 2 : 0) | (o.hole ? 4 : 0) | (o.model ? 8 : 0) | (o.tex ? 16 : 0) | (o.script ? 32 : 0) | (o.actions && o.actions.length ? 64 : 0) | (rp ? 128 : 0);
+  w.str(o.kind); w.str(o.name); w.str(o.behavior || 'solid'); w.str(o.uid || ''); w.u8(f);
+  o.pos.forEach(v => w.num(v)); o.rot.forEach(v => w.num(v)); o.scale.forEach(v => w.num(v));
+  const c = parseInt(o.color.slice(1), 16); w.u8(c >> 16); w.u8((c >> 8) & 255); w.u8(c & 255);
+  if (f & 8) w.str(o.model);
+  if (f & 16) w.str(o.tex);
+  if (f & 128){ w.num(o.repeat[0]); w.num(o.repeat[1]); }
+  if (f & 32) w.str(o.script);
+  if (f & 64) w.val(o.actions);
+  const d = {}; for (const k in o.props) if (o.props[k] !== DEFAULT_PROPS[k]) d[k] = o.props[k];
+  w.val(d);
+}
+function bkObjR(r){
+  const kind = r.str(), name = r.str(), behavior = r.str(), uid = r.str(), f = r.u8();
+  const pos = [r.num(), r.num(), r.num()], rot = [r.num(), r.num(), r.num()], scale = [r.num(), r.num(), r.num()];
+  const c = (r.u8() << 16) | (r.u8() << 8) | r.u8();
+  const model = f & 8 ? r.str() : null, tex = f & 16 ? r.str() : null, repeat = f & 128 ? [r.num(), r.num()] : [1, 1];
+  const script = f & 32 ? r.str() : '', actions = f & 64 ? r.val() : [];
+  return {kind, name, pos, rot, scale, color:'#' + c.toString(16).padStart(6, '0'), behavior, locked:!!(f & 1), base:!!(f & 2), hole:!!(f & 4),
+    model, script, uid, actions, tex, repeat, props:Object.assign({}, DEFAULT_PROPS, r.val())};
+}
+async function bkEncode(P, name){
+  const w = new BkW(); w.str(name || '');
+  const tk = Object.keys(P.textures || {}); w.vi(tk.length);
+  tk.forEach(id => {
+    const u = P.textures[id], m = /^data:([^;,]+);base64,(.*)$/.exec(u); w.str(id);
+    if (m){ w.u8(0); w.str(m[1]); const a = fromB64(m[2], Uint8Array); w.vi(a.length); w.raw(a); } else { w.u8(1); w.str(u); }
+  });
+  const mk = Object.keys(P.models || {}); w.vi(mk.length);
+  mk.forEach(id => {
+    const m = P.models[id]; w.str(id); w.str(m.name); w.val(m.size);
+    const pp = fromB64(m.p, Uint8Array), nn = fromB64(m.n, Uint8Array), uu = fromB64(m.u, Uint8Array);
+    w.vi(pp.length); w.raw(bkShuf(pp)); w.vi(nn.length); w.raw(nn); w.vi(uu.length); w.raw(bkShuf(uu));
+    const ix = fromB64(m.i, m.it === 16 ? Uint16Array : Uint32Array); w.u8(m.it === 16 ? 16 : 32); w.vi(ix.length);
+    let prev = 0; for (const v of ix){ w.zz(v - prev); prev = v; }
+    w.u8(m.g ? 1 : 0);
+    if (m.g){ const {children, ...rest} = m.g; w.val(rest); w.vi((children || []).length); (children || []).forEach(c => bkObjW(w, c)); }
+  });
+  w.vi(P.objects.length); P.objects.forEach(o => bkObjW(w, o));
+  const t = new BkW(); t.vi(w.sl.length); w.sl.forEach(x => { const e = bkTE.encode(x); t.vi(e.length); t.raw(e); });
+  const body = new Uint8Array(t.n + w.n); body.set(t.b.subarray(0, t.n)); body.set(w.b.subarray(0, w.n), t.n);
+  let z = null; try { if (typeof CompressionStream !== 'undefined') z = await bkPipe(body, CompressionStream); } catch(e){}
+  const use = !!z && z.length < body.length, data = use ? z : body, out = new Uint8Array(5 + data.length);
+  out.set([66, 75, 79, 1, use ? 1 : 0]); out.set(data, 5);
+  return out;
+}
+async function bkDecode(b){
+  if (b.length < 5 || b[0] !== 66 || b[1] !== 75 || b[2] !== 79) throw new Error('That is not a Blockyard (.bko) file.');
+  if (b[3] !== 1) throw new Error('That file was made by a newer version of Blockyard.');
+  const r = new BkR((b[4] & 1) ? await bkPipe(b.subarray(5), DecompressionStream) : b.subarray(5));
+  for (let n = r.vi(); n > 0; n--) r.sl.push(bkTD.decode(r.raw(r.vi())));
+  const name = r.str(), textures = {}, models = {}, objects = [];
+  for (let n = r.vi(); n > 0; n--){
+    const id = r.str();
+    if (r.u8() === 0){ const mime = r.str(), a = r.raw(r.vi()); textures[id] = 'data:' + mime + ';base64,' + b64(a); } else textures[id] = r.str();
+  }
+  for (let n = r.vi(); n > 0; n--){
+    const id = r.str(), mn = r.str(), size = r.val();
+    const pp = bkUnshuf(r.raw(r.vi())), nn = r.raw(r.vi()), uu = bkUnshuf(r.raw(r.vi()));
+    const it = r.u8(), cnt = r.vi(), ix = new (it === 16 ? Uint16Array : Uint32Array)(cnt); let prev = 0;
+    for (let k = 0; k < cnt; k++){ prev += r.zz(); ix[k] = prev; }
+    let g = null;
+    if (r.u8()){ g = r.val(); g.children = []; for (let k = r.vi(); k > 0; k--) g.children.push(bkObjR(r)); }
+    models[id] = {name:mn, size, p:b64(pp), n:b64(nn), u:b64(uu), i:b64(ix), it, g};
+  }
+  for (let n = r.vi(); n > 0; n--) objects.push(bkObjR(r));
+  return {version:3, name, textures, models, objects};
+}
+async function bkAny(b){                    // .bko, or an older .json save
+  if (b[0] === 66 && b[1] === 75 && b[2] === 79) return bkDecode(b);
+  let j; try { j = JSON.parse(bkTD.decode(b)); } catch(e){ throw new Error('That is not a Blockyard file.'); }
+  if (Array.isArray(j)) return {objects:j};
+  if (j && Array.isArray(j.objects)) return j;
+  throw new Error('That is not a Blockyard file.');
+}
+
+/* ---------- projects (kept in the browser's IndexedDB) + home screen ---------- */
+const PDB = {
+  p: null,
+  open(){ return this.p || (this.p = new Promise((ok, no) => { const q = indexedDB.open('blockyard', 1); q.onupgradeneeded = () => { q.result.createObjectStore('meta', {keyPath:'id'}); q.result.createObjectStore('data'); }; q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); })); },
+  async tx(names, mode, fn){
+    const db = await this.open();
+    return new Promise((ok, no) => { const t = db.transaction(names, mode); let out; try { out = fn(...names.map(n => t.objectStore(n))); } catch(e){ no(e); return; } t.oncomplete = () => ok(out && out.result); t.onerror = t.onabort = () => no(t.error); });
+  },
+  list(){ return this.tx(['meta'], 'readonly', m => m.getAll()); },
+  meta(id){ return this.tx(['meta'], 'readonly', m => m.get(id)); },
+  data(id){ return this.tx(['data'], 'readonly', d => d.get(id)); },
+  save(meta, bytes){ return this.tx(['meta', 'data'], 'readwrite', (m, d) => { m.put(meta); d.put(bytes, meta.id); }); },
+  put(meta){ return this.tx(['meta'], 'readwrite', m => m.put(meta)); },
+  remove(id){ return this.tx(['meta', 'data'], 'readwrite', (m, d) => { m.delete(id); d.delete(id); }); }
+};
+let proj = null; const tabs = [];      // proj = the open project {id, name, thumb}
+const newPid = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const isHome = () => document.body.classList.contains('home');
+function snapThumb(){                                          // small picture of the viewport for the home screen
+  const hide = [tc, selBox, grid].filter(Boolean), vis = hide.map(o => o.visible);
+  hide.forEach(o => o.visible = false); marks.visible = false;
+  renderer.render(scene, editCam);
+  const src = renderer.domElement, c = document.createElement('canvas'); c.width = 320; c.height = 180;
+  const k = Math.max(320 / src.width, 180 / src.height), w = src.width * k, h = src.height * k;
+  c.getContext('2d').drawImage(src, (320 - w) / 2, (180 - h) / 2, w, h);
+  hide.forEach((o, i) => o.visible = vis[i]);
+  return c.toDataURL('image/jpeg', .7);
+}
+const sceneJson = () => JSON.stringify(serialize());
+function stash(){                                              // park the active tab's scene so another tab can use the viewport
+  if (!proj) return;
+  flush(); proj.json = sceneJson(); proj.data = payload();
+  proj.h = {stack:hist.stack, i:hist.i}; proj.cam = {p:editCam.position.toArray(), t:orbit.target.toArray()};
+}
+function show(t){
+  proj = t; loadData(t.data); t.data = null;
+  if (t.savedJson === null) t.savedJson = sceneJson();
+  hist.stack = t.h.stack; hist.i = t.h.i; chain = null;
+  editCam.position.fromArray(t.cam.p); orbit.target.fromArray(t.cam.t);
+  if (hist.i < 0) flush(); else syncHistoryButtons();
+  refreshInspector(); document.body.classList.remove('home'); renderTabs();
+}
+function activate(t){
+  if (t === proj){ document.body.classList.remove('home'); renderTabs(); return; }
+  stash(); show(t);
+}
+function addTab(t, data){
+  Object.assign(t, {dirty:false, renamed:false, savedJson:null, data, h:{stack:[], i:-1}, cam:{p:[7, 5, 9], t:[0, .8, 0]}});
+  tabs.push(t); activate(t);
+}
+async function saveTab(t){                                     // writes the project into the browser's project list
+  const active = t === proj;
+  if (active && mode !== 'edit') return false;                 // never save while playing: play moves things around
+  const snap = active ? payload() : t.data, json = active ? sceneJson() : t.json;
+  if (active) t.thumb = snapThumb();
+  const meta = {id:t.id, name:t.name, modified:Date.now(), count:snap.objects.filter(o => !o.base).length, thumb:t.thumb || ''};
+  try { await PDB.save(meta, await bkEncode(snap, t.name)); }
+  catch(e){ console.error(e); alert('Could not save "' + t.name + '".\n' + (e && e.message || e)); return false; }
+  t.savedJson = json; t.renamed = false;
+  t.dirty = active && sceneJson() !== json;                    // edits made while it was saving stay unsaved
+  renderTabs(); return true;
+}
+async function startProject(name, data){ addTab({id:newPid(), name, thumb:''}, data); await saveTab(proj); }
+async function openProject(id){
+  const open = tabs.find(t => t.id === id); if (open){ activate(open); return; }
+  try {
+    const [m, b] = await Promise.all([PDB.meta(id), PDB.data(id)]);
+    if (!m || !b) throw new Error('That project is missing.');
+    addTab({id, name:m.name, thumb:m.thumb}, await bkDecode(b));
+  } catch(e){ console.error(e); alert('Could not open that project.\n' + (e && e.message || e)); renderHome(); }
+}
+async function newProject(){
+  let n = 0; try { n = (await PDB.list()).length; } catch(e){}
+  await startProject('Untitled project' + (n ? ' ' + (n + 1) : ''), {objects:starter()});
+}
+function ask(msg, yes, no){                                    // Save / Don't save / Cancel
+  return new Promise(res => {
+    const d = $('#dlg'); $('#dlgMsg').textContent = msg; $('#dlgYes').textContent = yes; $('#dlgNo').textContent = no; d.style.display = 'flex';
+    const done = v => { d.style.display = 'none'; document.removeEventListener('keydown', onKey, true); res(v); };
+    const onKey = e => { if (e.key === 'Escape' || e.key === 'Enter'){ e.stopImmediatePropagation(); e.preventDefault(); done(e.key === 'Enter' ? 'yes' : 'cancel'); } };
+    $('#dlgYes').onclick = () => done('yes'); $('#dlgNo').onclick = () => done('no'); $('#dlgCancel').onclick = () => done('cancel');
+    document.addEventListener('keydown', onKey, true); $('#dlgYes').focus();
+  });
+}
+async function closeTab(t){
+  if (t.dirty){
+    const a = await ask('Save changes to "' + t.name + '" before closing?', 'Save', "Don't save");
+    if (a === 'cancel' || (a === 'yes' && !(await saveTab(t)))) return;
+  }
+  const i = tabs.indexOf(t); tabs.splice(i, 1);
+  if (t === proj){
+    proj = null; const n = tabs[Math.min(i, tabs.length - 1)];
+    if (n) show(n); else goHome();
+  }
+  renderTabs();
+}
+function renameTab(t){
+  const n = prompt('Project name', t.name);
+  if (n && n.trim() && n.trim() !== t.name){ t.name = n.trim().slice(0, 60); t.renamed = true; t.dirty = true; renderTabs(); }
+}
+function renderTabs(){
+  const bar = $('#tabs'); bar.textContent = '';
+  tabs.forEach(t => {
+    const e = document.createElement('div'), n = document.createElement('span'), a = document.createElement('span'), x = document.createElement('span');
+    e.className = 'tab' + (t === proj ? ' on' : ''); e.title = (t.dirty ? 'Unsaved changes' : 'Saved') + ' (double-click to rename)';
+    n.className = 'tn'; n.textContent = t.name; a.className = 'ast'; a.textContent = t.dirty ? '*' : '';
+    x.className = 'x'; x.textContent = '\u00d7'; x.title = 'Close';
+    x.onclick = ev => { ev.stopPropagation(); closeTab(t); };
+    e.onclick = () => activate(t); e.ondblclick = () => renameTab(t);
+    e.onauxclick = ev => { if (ev.button === 1) closeTab(t); };
+    e.append(n, a, x); bar.appendChild(e);
+  });
+  $('#projName').textContent = proj ? proj.name + (proj.dirty ? ' *' : '') : '';
+  $('#saveProj').disabled = !(proj && proj.dirty);
+}
+async function homeClick(){
+  if (proj && proj.dirty && !isHome()){
+    const a = await ask('"' + proj.name + '" has unsaved changes. Save before going home?', 'Save', "Don't save");
+    if (a === 'cancel' || (a === 'yes' && !(await saveTab(proj)))) return;
+  }
+  goHome();
+}
+function goHome(){ document.body.classList.add('home'); $('#hBack').style.display = proj ? '' : 'none'; renderHome(); }
+const agoStr = t => { const s = (Date.now() - t) / 1000; return s < 60 ? 'just now' : s < 3600 ? Math.floor(s / 60) + ' min ago' : s < 86400 ? Math.floor(s / 3600) + ' h ago' : new Date(t).toLocaleDateString(); };
+async function renderHome(){
+  let list = []; try { list = await PDB.list(); } catch(e){ $('#homeNote').textContent = 'This browser will not store projects here, so use File > Save to file (.bko) to keep your work.'; }
+  list.sort((a, b) => b.modified - a.modified);
+  const g = $('#homeGrid'); g.textContent = '';
+  const mk = (cls, txt) => { const e = document.createElement('div'); e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
+  const add = mk('pcard new'); add.tabIndex = 0;
+  add.append(mk('pth', '+'), mk('pin'));
+  add.lastChild.append(mk('pn', 'New project'), Object.assign(document.createElement('small'), {textContent:'Start from the starter scene'}));
+  add.onclick = newProject; g.appendChild(add);
+  list.forEach(m => {
+    const c = mk('pcard'), th = mk('pth'), info = mk('pin'), acts = mk('pact'), sub = document.createElement('small');
+    c.tabIndex = 0;
+    if (m.thumb) th.style.backgroundImage = 'url("' + m.thumb + '")';
+    sub.textContent = agoStr(m.modified) + ' \u00b7 ' + m.count + (m.count === 1 ? ' object' : ' objects') + (tabs.some(t => t.id === m.id) ? ' \u00b7 open' : '');
+    info.append(mk('pn', m.name), sub);
+    const bt = (t, fn) => { const b = document.createElement('button'); b.textContent = t; b.onclick = e => { e.stopPropagation(); fn(); }; return b; };
+    acts.append(bt('Rename', async () => { const n = prompt('Rename project', m.name); if (n && n.trim()){ await PDB.put(Object.assign({}, m, {name:n.trim().slice(0, 60)})); const ot = tabs.find(x => x.id === m.id); if (ot){ ot.name = n.trim().slice(0, 60); renderTabs(); } renderHome(); } }),
+                bt('Delete', async () => { if (confirm('Delete "' + m.name + '"? This cannot be undone.')){ await PDB.remove(m.id); const ot = tabs.find(x => x.id === m.id); if (ot){ tabs.splice(tabs.indexOf(ot), 1); if (ot === proj) proj = null; renderTabs(); } renderHome(); } }));
+    c.append(th, info, acts);
+    c.onclick = () => openProject(m.id);
+    c.onkeydown = e => { if (e.key === 'Enter' && e.target === c) openProject(m.id); };
+    g.appendChild(c);
+  });
+}
+async function importBko(f){
+  try {
+    const data = await bkAny(new Uint8Array(await f.arrayBuffer()));
+    await startProject((data.name || f.name.replace(/\.[^.]+$/, '') || 'Imported project').slice(0, 60), data);
+  } catch(err){ console.error(err); alert('Could not open that file.\n' + (err && err.message || err)); }
+}
+async function migrateLegacy(){                                // the single autosave from earlier versions becomes the first project
+  try {
+    const raw = localStorage.getItem(KEY); if (!raw) return;
+    const j = JSON.parse(raw); if (!j || !Array.isArray(j.objects) || !j.objects.length) return;
+    if ((await PDB.list()).length) return;
+    await startProject('My first project', j); localStorage.removeItem(KEY);
+  } catch(e){}
+}
+$('#new').onclick = newProject;
+$('#homeBtn').onclick = homeClick; $('#homeTool').onclick = homeClick; $('#saveProj').onclick = () => { if (proj) saveTab(proj).then(ok => ok && flash('Saved')); };
+$('#hBack').onclick = () => document.body.classList.remove('home');
+$('#hNew').onclick = newProject;
+$('#hOpen').onclick = () => $('#file').click();
+$('#menubar .logo').onclick = homeClick;
+$('#projName').onclick = () => { if (proj) renameTab(proj); };
+$('#file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) importBko(f); };
+$('#save').onclick = async () => {
+  if (!proj) return;
+  const bytes = await bkEncode(payload(), proj.name), a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([bytes], {type:'application/octet-stream'}));
+  a.download = (proj.name.replace(/[^\w\- ]+/g, '').trim() || 'project') + '.bko'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  flash('Saved ' + a.download + ' (' + (bytes.length < 1024 ? bytes.length + ' bytes' : (bytes.length / 1024).toFixed(1) + ' KB') + ')');
+};
+addEventListener('drop', e => {                                // drop a .bko (or old .json) anywhere to open it
+  const f = e.dataTransfer && [...e.dataTransfer.files].find(x => /\.(bko|json)$/i.test(x.name));
+  if (f){ e.preventDefault(); importBko(f); }
+});
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.code === 'KeyS'){ e.preventDefault(); if (!isHome()) $('#saveProj').click(); return; }
+  if (isHome() && e.code === 'Escape' && proj){ e.stopImmediatePropagation(); document.body.classList.remove('home'); return; }
+  if (isHome() && !typing(e.target)) e.stopImmediatePropagation();   // the editor sleeps behind the home screen
+}, true);
+addEventListener('beforeunload', e => { if (tabs.some(t => t.dirty)){ e.preventDefault(); e.returnValue = ''; } });   // closing the window with unsaved work
+let launched = false;                                          // true when the app was started by double-clicking a .bko
+if ('launchQueue' in window) launchQueue.setConsumer(async p => {
+  if (!p.files || !p.files.length) return;
+  launched = true;
+  for (const h of p.files){ try { await importBko(await h.getFile()); } catch(e){ console.error(e); } }
+});
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+/* ---------- boot ---------- */
+loadData({objects: starter()});
+setMode('translate');
+applySnap();
+syncClip();
+refreshInspector();
+flush();
+migrateLegacy().then(() => { if (!launched) goHome(); });
+})();
+</script>
+</body>
+</html>
