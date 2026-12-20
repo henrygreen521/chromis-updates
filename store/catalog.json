@@ -43,6 +43,23 @@
         "files"
       ],
       "icon": "blockyard/icon.png"
+    },
+    {
+      "id": "geodashport",
+      "name": "Geometry Dash",
+      "by": "Ale7208 On Github",
+      "cat": "Games",
+      "desc": "Geometry Dash",
+      "new": "{Orgin}",
+      "ver": "1.0",
+      "file": "geodashport/geodashport.html",
+      "color": "#1a73e8",
+      "bytes": 246449,
+      "perms": [
+        "apps",
+        "net"
+      ],
+      "icon": "geodashport/icon.png"
     }
   ]
 }
