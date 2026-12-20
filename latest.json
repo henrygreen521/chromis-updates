@@ -1,9 +1,15 @@
 {
-  "v": "1.19.2",
-  "notes": "js work already bru",
-  "file": "patches/patch-1.19.2.js",
-  "date": "2026-12-20T16:45:53.095Z",
+  "v": "1.19.3",
+  "notes": "mb its done now",
+  "file": "patches/patch-1.19.3.js",
+  "date": "2026-12-20T16:59:19.310Z",
   "history": [
+    {
+      "v": "1.19.2",
+      "notes": "js work already bru",
+      "file": "patches/patch-1.19.2.js",
+      "date": "2026-12-20T16:45:53.095Z"
+    },
     {
       "v": "1.19.1",
       "notes": "Fixed banners (Again)",
