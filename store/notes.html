@@ -1,0 +1,30 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Notes</title>
+<style>
+*{box-sizing:border-box}body{margin:0;height:100vh;display:flex;font-family:var(--chromis-font,system-ui,sans-serif);color:#202124;background:#fff}
+#side{width:220px;border-right:1px solid #e8eaed;display:flex;flex-direction:column}
+#side button.new{margin:12px;height:36px;border:0;border-radius:18px;background:#1a73e8;color:#fff;font:500 14px inherit;cursor:pointer}
+#list{flex:1;overflow:auto}#list div{padding:10px 14px;cursor:pointer;border-bottom:1px solid #f1f3f4;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#list div.on{background:#e8f0fe}#ed{flex:1;display:flex;flex-direction:column}
+#ed textarea{flex:1;border:0;outline:0;resize:none;padding:18px;font:15px/1.55 inherit}
+#bar{padding:8px 14px;border-top:1px solid #e8eaed;display:flex;gap:10px;justify-content:space-between;font-size:12px;color:#5f6368}
+#bar button{border:0;background:none;color:#d93025;cursor:pointer;font:inherit}
+</style></head><body>
+<div id="side"><button class="new" id="add">+ New note</button><div id="list"></div></div>
+<div id="ed"><textarea id="t" placeholder="Start typing…"></textarea><div id="bar"><span id="st">Saved</span><button id="del">Delete note</button></div></div>
+<script>
+let notes=[];try{notes=JSON.parse(localStorage.getItem('notes')||'[]')}catch{}
+let cur=notes.length?notes[0].id:null;
+const $=s=>document.querySelector(s),save=()=>{localStorage.setItem('notes',JSON.stringify(notes));$('#st').textContent='Saved'};
+function draw(){
+  $('#list').innerHTML='';
+  notes.forEach(n=>{const d=document.createElement('div');d.textContent=(n.t.split('\n')[0]||'Empty note').slice(0,40);
+    if(n.id===cur)d.className='on';d.onclick=()=>{cur=n.id;draw()};$('#list').appendChild(d)});
+  const n=notes.find(x=>x.id===cur);$('#t').value=n?n.t:'';$('#t').disabled=!n;
+}
+$('#add').onclick=()=>{const n={id:Date.now(),t:''};notes.unshift(n);cur=n.id;save();draw();$('#t').focus()};
+$('#t').oninput=e=>{const n=notes.find(x=>x.id===cur);if(!n)return;n.t=e.target.value;$('#st').textContent='Saving…';clearTimeout(window._s);window._s=setTimeout(()=>{save();draw2()},300)};
+function draw2(){const on=$('#list .on'),n=notes.find(x=>x.id===cur);if(on&&n)on.textContent=(n.t.split('\n')[0]||'Empty note').slice(0,40)}
+$('#del').onclick=()=>{notes=notes.filter(x=>x.id!==cur);cur=notes.length?notes[0].id:null;save();draw()};
+draw();
+</script></body></html>
