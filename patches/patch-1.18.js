@@ -1,0 +1,57 @@
+// Featured banner photos for the App Store.
+// If an app in store/catalog.json has a "banner" image, show it on the Featured banner.
+// A photo shorter than the banner fades into the app's color at the bottom.
+if(parseFloat(WP.base)<2.0)return;
+
+WP.css('store-banner',
+'.sto-ban{position:relative;overflow:hidden}'+
+'.sto-ban[data-bp="1"]{min-height:190px}'+
+'.sto-bimg{position:absolute;top:0;left:0;width:100%;height:auto;display:block;'+
+'-webkit-mask-image:linear-gradient(#000 calc(100% - 80px),transparent);mask-image:linear-gradient(#000 calc(100% - 80px),transparent)}'+
+'.sto-ban[data-bp="1"]::after{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,rgba(0,0,0,.55),transparent 75%)}'+
+'.sto-ban>*:not(.sto-bimg){position:relative;z-index:1}');
+
+if(window.__wpBan&&window.__wpBan.mo)window.__wpBan.mo.disconnect();
+var B=window.__wpBan={mo:null,cat:null,catAt:0,urls:{},busy:false};
+var okFile=function(s){return typeof s==='string'&&/^[\w./-]+$/.test(s)&&s.indexOf('..')<0};
+
+async function getCat(force){
+  if(B.cat&&!force&&Date.now()-B.catAt<60000)return B.cat;
+  try{var j=await wpFetch('store/catalog.json');B.cat=(j&&j.apps)||[];B.catAt=Date.now()}catch(e){}
+  return B.cat||[];
+}
+async function getImg(path){
+  if(B.urls[path])return B.urls[path];
+  var url=new URL(path,UPD_BASE+'store/').href+'?t='+Date.now(),tries=[];
+  if(localStorage.getItem('proxyUrl'))tries.push(function(u){return proxyFetch(u,{cache:'no-store'})});
+  tries.push(function(u){return fetch(u,{cache:'no-store'})});
+  for(var i=0;i<tries.length;i++){
+    try{var r=await tries[i](url);if(r.ok){return B.urls[path]=URL.createObjectURL(await r.blob())}}catch(e){}
+  }
+  return '';
+}
+function put(el,u){
+  if(!u||!el.isConnected||el.querySelector('.sto-bimg'))return;
+  var im=new Image();im.className='sto-bimg';im.alt='';im.src=u;el.insertBefore(im,el.firstChild);
+}
+async function scan(){
+  if(B.busy)return;
+  var els=[].slice.call(document.querySelectorAll('.sto-ban:not(.hasimg):not([data-bp])'));
+  if(!els.length)return;
+  B.busy=true;
+  try{
+    var cat=await getCat();
+    for(var i=0;i<els.length;i++){
+      var el=els[i],id=el.getAttribute('data-a'),a=cat.find(function(x){return x&&x.id===id});
+      if(!a||!okFile(a.banner)){el.setAttribute('data-bp','0');continue}
+      el.setAttribute('data-bp','1');
+      var u=await getImg(a.banner);
+      if(u)put(el,u);else el.setAttribute('data-bp','0');
+    }
+  }finally{B.busy=false}
+}
+var t=0;
+B.mo=new MutationObserver(function(){cancelAnimationFrame(t);t=requestAnimationFrame(scan)});
+B.mo.observe(document.body,{childList:true,subtree:true});
+scan();
+console.log('[patch] '+WP.ver+' loaded');
