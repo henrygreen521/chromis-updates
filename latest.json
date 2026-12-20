@@ -1,9 +1,15 @@
 {
-  "v": "1.17",
-  "notes": "Fix dual category single chips",
-  "file": "patches/patch-1.17.js",
-  "date": "2026-12-20T16:06:18.238Z",
+  "v": "1.18",
+  "notes": "Make banner photos show",
+  "file": "patches/patch-1.18.js",
+  "date": "2026-12-20T16:32:52.195Z",
   "history": [
+    {
+      "v": "1.17",
+      "notes": "Fix dual category single chips",
+      "file": "patches/patch-1.17.js",
+      "date": "2026-12-20T16:06:18.238Z"
+    },
     {
       "v": "1.16",
       "notes": "Remove pointless test apps",
