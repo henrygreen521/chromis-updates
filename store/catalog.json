@@ -1,35 +1,6 @@
 {
   "apps": [
     {
-      "id": "notes",
-      "name": "Notes",
-      "by": "Greenskid14",
-      "cat": "Productivity",
-      "desc": "Simple notes that save automatically.",
-      "long": "Write and keep notes. Everything is saved inside this app's own storage.",
-      "new": "First release.",
-      "ver": "1.0",
-      "file": "apps/notes.html",
-      "color": "#1a73e8",
-      "bytes": 2460,
-      "featured": true,
-      "perms": []
-    },
-    {
-      "id": "stopwatch",
-      "name": "Stopwatch",
-      "by": "Greenskid14",
-      "cat": "Tools",
-      "desc": "Start, stop and reset.",
-      "long": "A minimal stopwatch with hundredths of a second.",
-      "new": "First release.",
-      "ver": "1.0",
-      "file": "apps/stopwatch.html",
-      "color": "#188038",
-      "bytes": 1197,
-      "perms": []
-    },
-    {
       "id": "blockyard",
       "name": "Blockyard",
       "by": "Greenskid14",
