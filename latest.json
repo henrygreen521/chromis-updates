@@ -1,9 +1,15 @@
 {
-  "v": "1.16",
-  "notes": "Remove pointless test apps",
-  "file": "patches/patch-1.16.js",
-  "date": "2026-12-20T15:57:32.102Z",
+  "v": "1.17",
+  "notes": "Fix dual category single chips",
+  "file": "patches/patch-1.17.js",
+  "date": "2026-12-20T16:06:18.238Z",
   "history": [
+    {
+      "v": "1.16",
+      "notes": "Remove pointless test apps",
+      "file": "patches/patch-1.16.js",
+      "date": "2026-12-20T15:57:32.102Z"
+    },
     {
       "v": "1.15",
       "notes": "Live javascript error console for interior apps",
