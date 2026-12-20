@@ -21,8 +21,7 @@
       "by": "Ale7208 On Github",
       "cat": "Games",
       "desc": "Geometry Dash",
-      "new": "{Orgin}",
-      "ver": "1.0",
+      "ver": "1.1",
       "file": "geodashport/geodashport.html",
       "color": "#1a73e8",
       "bytes": 246449,
@@ -30,7 +29,8 @@
         "apps",
         "net"
       ],
-      "icon": "geodashport/icon.png"
+      "icon": "geodashport/icon.png",
+      "banner": "geodashport/banner.jpg"
     }
   ]
 }
