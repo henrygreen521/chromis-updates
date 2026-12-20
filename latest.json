@@ -1,9 +1,15 @@
 {
-  "v": "1.14",
-  "notes": "fix mistargeted patch towards gd asset fetching using wrong url",
-  "file": "patches/patch-1.14.js",
-  "date": "2026-12-20T07:06:10.036Z",
+  "v": "1.15",
+  "notes": "Live javascript error console for interior apps",
+  "file": "patches/patch-1.15.js",
+  "date": "2026-12-20T15:46:36.237Z",
   "history": [
+    {
+      "v": "1.14",
+      "notes": "fix mistargeted patch towards gd asset fetching using wrong url",
+      "file": "patches/patch-1.14.js",
+      "date": "2026-12-20T07:06:10.036Z"
+    },
     {
       "v": "1.13",
       "notes": "fixed geodash port fetching maybe",
