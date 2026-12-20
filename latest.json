@@ -1,9 +1,15 @@
 {
-  "v": "1.10",
-  "notes": "app store",
-  "file": "patches/patch-1.10.js",
-  "date": "2026-12-20T06:24:56.756Z",
+  "v": "1.11",
+  "notes": "Made all app traffic route through setup",
+  "file": "patches/patch-1.11.js",
+  "date": "2026-12-20T06:42:00.052Z",
   "history": [
+    {
+      "v": "1.10",
+      "notes": "app store",
+      "file": "patches/patch-1.10.js",
+      "date": "2026-12-20T06:24:56.756Z"
+    },
     {
       "v": "1.9",
       "notes": "Added more chromecraft versions, added multiplayer support",
