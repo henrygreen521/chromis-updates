@@ -1,9 +1,15 @@
 {
-  "v": "1.19.5",
-  "notes": "Moved CC to store",
-  "file": "patches/patch-1.19.5.js",
-  "date": "2026-12-20T17:29:49.494Z",
+  "v": "1.19.6",
+  "notes": "",
+  "file": "patches/patch-1.19.6.js",
+  "date": "2026-12-21T21:01:06.330Z",
   "history": [
+    {
+      "v": "1.19.5",
+      "notes": "Moved CC to store",
+      "file": "patches/patch-1.19.5.js",
+      "date": "2026-12-20T17:29:49.494Z"
+    },
     {
       "v": "1.19.4",
       "notes": "i hate this game",
