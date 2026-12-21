@@ -1,9 +1,15 @@
 {
-  "v": "1.21",
-  "notes": "Boot Update animation, whats new is back",
-  "file": "patches/patch-1.21.js",
-  "date": "2026-12-21T21:30:15.865Z",
+  "v": "1.22",
+  "notes": "Alert badge for play store for app updates.",
+  "file": "patches/patch-1.22.js",
+  "date": "2026-12-21T21:47:29.438Z",
   "history": [
+    {
+      "v": "1.21",
+      "notes": "Boot Update animation, whats new is back",
+      "file": "patches/patch-1.21.js",
+      "date": "2026-12-21T21:30:15.865Z"
+    },
     {
       "v": "1.20",
       "notes": "",
