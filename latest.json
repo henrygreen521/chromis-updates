@@ -1,9 +1,15 @@
 {
-  "v": "1.19.9",
-  "notes": "Take a guess",
-  "file": "patches/patch-1.19.9.js",
-  "date": "2026-12-21T21:16:13.555Z",
+  "v": "1.20",
+  "notes": "",
+  "file": "patches/patch-1.20.js",
+  "date": "2026-12-21T21:19:28.117Z",
   "history": [
+    {
+      "v": "1.19.9",
+      "notes": "Take a guess",
+      "file": "patches/patch-1.19.9.js",
+      "date": "2026-12-21T21:16:13.555Z"
+    },
     {
       "v": "1.19.8",
       "notes": "FIX BANNERS AGAINNNNN AHHHHH",
