@@ -1,9 +1,15 @@
 {
-  "v": "1.20",
-  "notes": "",
-  "file": "patches/patch-1.20.js",
-  "date": "2026-12-21T21:19:28.117Z",
+  "v": "1.21",
+  "notes": "Boot Update animation, whats new is back",
+  "file": "patches/patch-1.21.js",
+  "date": "2026-12-21T21:30:15.865Z",
   "history": [
+    {
+      "v": "1.20",
+      "notes": "",
+      "file": "patches/patch-1.20.js",
+      "date": "2026-12-21T21:19:28.117Z"
+    },
     {
       "v": "1.19.9",
       "notes": "Take a guess",
