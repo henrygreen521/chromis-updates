@@ -1,9 +1,15 @@
 {
-  "v": "1.22",
-  "notes": "Alert badge for play store for app updates.",
-  "file": "patches/patch-1.22.js",
-  "date": "2026-12-22T00:05:00.346Z",
+  "v": "Christmas",
+  "notes": "HoHoHo Merry Christmas",
+  "file": "patches/patch-Christmas.js",
+  "date": "2026-12-22T00:15:50.773Z",
   "history": [
+    {
+      "v": "1.22",
+      "notes": "Alert badge for play store for app updates.",
+      "file": "patches/patch-1.22.js",
+      "date": "2026-12-22T00:05:00.346Z"
+    },
     {
       "v": "1.21",
       "notes": "Boot Update animation, whats new is back",
