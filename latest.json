@@ -1,9 +1,15 @@
 {
-  "v": "1.24",
-  "notes": "Cooler error browser messages",
-  "file": "patches/patch-1.24.js",
-  "date": "2026-12-22T02:49:11.469Z",
+  "v": "1.25",
+  "notes": "better errors, made multiplayer eag work",
+  "file": "patches/patch-1.25.js",
+  "date": "2026-12-22T02:52:19.071Z",
   "history": [
+    {
+      "v": "1.24",
+      "notes": "Cooler error browser messages",
+      "file": "patches/patch-1.24.js",
+      "date": "2026-12-22T02:49:11.469Z"
+    },
     {
       "v": "1.23",
       "notes": "Moved some stuff to store. removed fake apps. something else i forgot",
