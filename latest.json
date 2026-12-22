@@ -1,9 +1,15 @@
 {
-  "v": "Christmas.2",
-  "notes": "",
-  "file": "patches/patch-Christmas.2.js",
-  "date": "2026-12-22T00:21:41.116Z",
+  "v": "1.23",
+  "notes": "Moved some stuff to store. removed fake apps. something else i forgot",
+  "file": "patches/patch-1.23.js",
+  "date": "2026-12-22T00:30:55.173Z",
   "history": [
+    {
+      "v": "Christmas.2",
+      "notes": "",
+      "file": "patches/patch-Christmas.2.js",
+      "date": "2026-12-22T00:21:41.116Z"
+    },
     {
       "v": "Christmas.1",
       "notes": "",
