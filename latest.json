@@ -1,9 +1,15 @@
 {
-  "v": "Christmas.1",
+  "v": "Christmas.2",
   "notes": "",
-  "file": "patches/patch-Christmas.1.js",
-  "date": "2026-12-22T00:20:58.499Z",
+  "file": "patches/patch-Christmas.2.js",
+  "date": "2026-12-22T00:21:41.116Z",
   "history": [
+    {
+      "v": "Christmas.1",
+      "notes": "",
+      "file": "patches/patch-Christmas.1.js",
+      "date": "2026-12-22T00:20:58.499Z"
+    },
     {
       "v": "Christmas",
       "notes": "HoHoHo Merry Christmas",
