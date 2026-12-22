@@ -1,15 +1,9 @@
 {
-  "v": "1.14",
-  "notes": "fix mistargeted patch towards gd asset fetching using wrong url",
-  "file": "patches/patch-1.14.js",
-  "date": "2026-12-21T23:50:44.009Z",
+  "v": "1.22",
+  "notes": "Alert badge for play store for app updates.",
+  "file": "patches/patch-1.22.js",
+  "date": "2026-12-22T00:05:00.346Z",
   "history": [
-    {
-      "v": "1.22",
-      "notes": "Alert badge for play store for app updates.",
-      "file": "patches/patch-1.22.js",
-      "date": "2026-12-21T21:47:29.438Z"
-    },
     {
       "v": "1.21",
       "notes": "Boot Update animation, whats new is back",
@@ -107,6 +101,12 @@
       "date": "2026-12-20T15:46:36.237Z"
     },
     {
+      "v": "1.14",
+      "notes": "fix mistargeted patch towards gd asset fetching using wrong url",
+      "file": "patches/patch-1.14.js",
+      "date": "2026-12-21T23:50:44.009Z"
+    },
+    {
       "v": "1.13",
       "notes": "fixed geodash port fetching maybe",
       "file": "patches/patch-1.13.js",
@@ -184,5 +184,6 @@
       "file": "patches/patch-1.0.js",
       "date": "2026-12-11T22:40:13.458Z"
     }
-  ]
+  ],
+  "rev": "1797897900346"
 }
