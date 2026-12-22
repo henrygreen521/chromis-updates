@@ -1,9 +1,15 @@
 {
-  "v": "1.23",
-  "notes": "Moved some stuff to store. removed fake apps. something else i forgot",
-  "file": "patches/patch-1.23.js",
-  "date": "2026-12-22T00:30:55.173Z",
+  "v": "1.24",
+  "notes": "Cooler error browser messages",
+  "file": "patches/patch-1.24.js",
+  "date": "2026-12-22T02:49:11.469Z",
   "history": [
+    {
+      "v": "1.23",
+      "notes": "Moved some stuff to store. removed fake apps. something else i forgot",
+      "file": "patches/patch-1.23.js",
+      "date": "2026-12-22T00:30:55.173Z"
+    },
     {
       "v": "Christmas.2",
       "notes": "",
