@@ -6,14 +6,16 @@
       "by": "Greenskid14",
       "cat": "Tools, Developing",
       "desc": "3D HTML Playground editor.",
-      "ver": "1.0",
+      "ver": "1.1",
       "file": "blockyard/blockyard.html",
       "color": "#1a73e8",
-      "bytes": 169558,
+      "bytes": 983871,
       "perms": [
-        "files"
+        "files",
+        "net"
       ],
-      "icon": "blockyard/icon.png"
+      "icon": "blockyard/icon.png",
+      "new": "Fixed that one little bug that made this useless no big fat like marley"
     },
     {
       "id": "geodashport",
