@@ -1,9 +1,15 @@
 {
-  "v": "1.26",
-  "notes": "Fixed lag chat, added live whiteboard",
-  "file": "patches/patch-1.26.js",
-  "date": "2026-12-23T03:06:46.654Z",
+  "v": "1.27",
+  "notes": "fixed hidden taskbar",
+  "file": "patches/patch-1.27.js",
+  "date": "2026-12-23T03:33:17.945Z",
   "history": [
+    {
+      "v": "1.26",
+      "notes": "Fixed lag chat, added live whiteboard",
+      "file": "patches/patch-1.26.js",
+      "date": "2026-12-23T03:06:46.654Z"
+    },
     {
       "v": "1.25",
       "notes": "better errors, made multiplayer eag work",
