@@ -1,9 +1,15 @@
 {
-  "v": "1.29",
-  "notes": "-File support up\n-Blockyard auto open\n-Double Click html to open in chrome",
-  "file": "patches/patch-1.29.js",
-  "date": "2026-12-23T03:45:59.257Z",
+  "v": "1.30",
+  "notes": "Blockyard saves into Files: Ctrl+S now also updates the .bko you opened, and double-clicking it again reopens the same project instead of making a copy. File > Save to file now puts the .bko in your virtual Downloads (use Download in Files to get it onto your computer).\nDrag and drop: drop files from your computer onto a Files window to add them to that folder, or onto the empty desktop to add them to Downloads. Whole folders aren't supported.\nOpen with: right-click a file in Files to pick from the apps that can show that type.",
+  "file": "patches/patch-1.30.js",
+  "date": "2026-12-23T03:58:50.944Z",
   "history": [
+    {
+      "v": "1.29",
+      "notes": "-File support up\n-Blockyard auto open\n-Double Click html to open in chrome",
+      "file": "patches/patch-1.29.js",
+      "date": "2026-12-23T03:45:59.257Z"
+    },
     {
       "v": "1.28",
       "notes": "Replace fullscreen to ctrl f.",
