@@ -1,9 +1,15 @@
 {
-  "v": "1.28",
-  "notes": "Replace fullscreen to ctrl f.",
-  "file": "patches/patch-1.28.js",
-  "date": "2026-12-23T03:36:18.793Z",
+  "v": "1.29",
+  "notes": "-File support up\n-Blockyard auto open\n-Double Click html to open in chrome",
+  "file": "patches/patch-1.29.js",
+  "date": "2026-12-23T03:45:59.257Z",
   "history": [
+    {
+      "v": "1.28",
+      "notes": "Replace fullscreen to ctrl f.",
+      "file": "patches/patch-1.28.js",
+      "date": "2026-12-23T03:36:18.793Z"
+    },
     {
       "v": "1.27",
       "notes": "fixed hidden taskbar",
