@@ -34,6 +34,21 @@
       "icon": "geodashport/icon.png",
       "banner": "geodashport/banner.jpg",
       "featured": true
+    },
+    {
+      "id": "bridgeincident",
+      "name": "Bridgeincident",
+      "by": "Greenskid14",
+      "cat": "Slop, Games",
+      "desc": "Horroble slop deli falt",
+      "ver": "1.0",
+      "file": "bridgeincident/bridgeincident.html",
+      "color": "#1a73e8",
+      "bytes": 67540,
+      "perms": [
+        "net"
+      ],
+      "icon": "bridgeincident/icon.png"
     }
   ]
 }
